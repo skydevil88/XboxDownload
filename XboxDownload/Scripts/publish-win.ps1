@@ -112,27 +112,47 @@ function Publish-Target {
     Write-Host "Creating ZIP: $zipPath" -ForegroundColor Cyan
     Push-Location $outputRoot
 
-    $tarCmd = Get-Command "tar.exe" -ErrorAction SilentlyContinue
+    $zipCreated = $false
+    try {
+        $tarCmd = Get-Command "tar.exe" -ErrorAction SilentlyContinue
 
-    if ($tarCmd) {
-        # ---- Use tar if available ----
-        & tar.exe -a -cf "$outputDir.zip" "XboxDownload-$outputFolder"
-        if ($LastExitCode -eq 0) {
-            Write-Host "[OK] ZIP created using tar.exe: $zipPath" -ForegroundColor Green
-        } else {
-            Write-Host "[ERROR] tar.exe failed, trying Compress-Archive..." -ForegroundColor Yellow
+        if ($tarCmd) {
+            # ---- Use tar if available ----
+            & tar.exe -a -cf "$outputDir.zip" "XboxDownload-$outputFolder"
+            if ($LastExitCode -eq 0 -and (Test-Path $zipPath)) {
+                $zipCreated = $true
+                Write-Host "[OK] ZIP created using tar.exe: $zipPath" -ForegroundColor Green
+            }
+            else {
+                Write-Host "[ERROR] tar.exe failed, trying Compress-Archive..." -ForegroundColor Yellow
+                Compress-Archive -Path "XboxDownload-$outputFolder" -DestinationPath $zipPath -Force
+                $zipCreated = $? -and (Test-Path $zipPath)
+                if ($zipCreated) {
+                    Write-Host "[OK] ZIP created using Compress-Archive: $zipPath" -ForegroundColor Green
+                }
+            }
+        }
+        else {
+            # ---- Fallback ----
+            Write-Host "[INFO] tar.exe not found, using Compress-Archive" -ForegroundColor Yellow
             Compress-Archive -Path "XboxDownload-$outputFolder" -DestinationPath $zipPath -Force
-            Write-Host "[OK] ZIP created using Compress-Archive: $zipPath" -ForegroundColor Green
+            $zipCreated = $? -and (Test-Path $zipPath)
+            if ($zipCreated) {
+                Write-Host "[OK] ZIP created using Compress-Archive: $zipPath" -ForegroundColor Green
+            }
         }
     }
-    else {
-        # ---- Fallback ----
-        Write-Host "[INFO] tar.exe not found, using Compress-Archive" -ForegroundColor Yellow
-        Compress-Archive -Path "XboxDownload-$outputFolder" -DestinationPath $zipPath -Force
-        Write-Host "[OK] ZIP created using Compress-Archive: $zipPath" -ForegroundColor Green
+    finally {
+        Pop-Location
     }
 
-    Pop-Location
+    if (-not $zipCreated) {
+        Write-Host "[ERROR] ZIP creation failed; output directory was kept: $outputDir" -ForegroundColor Red
+        return
+    }
+
+    Remove-Item -Path $outputDir -Recurse -Force
+    Write-Host "[OK] Output directory removed: $outputDir" -ForegroundColor Green
 }
 
 # --------------------------------------------------
