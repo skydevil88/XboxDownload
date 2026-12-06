@@ -1,3 +1,9 @@
+# luci-app-xboxdownload-openwrt
+— 适用于 OpenWrt 的 Xbox 游戏下载加速 LuCI 插件，由 Zachery-Liu 开发维护。
+
+仓库地址：https://github.com/Zachery-Liu/luci-app-xboxdownload-openwrt
+
+
 # OpenWrt 安装 Lighttpd、Nginx、Caddy，使用URL重写跳转国内CDN服务器加速下载
 提速原理请参考PC [Xbox下载助手](https://github.com/skydevil88/XboxDownload "Xbox下载助手")，同时支持PC微软商店加速。
 支持Docker路由器(小米、TP-LINK等部分型号)、NAS也可以通过Docker使用macvlan创建独立ip安装Nginx实现跳转国内下载。
