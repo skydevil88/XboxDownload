@@ -40,6 +40,21 @@ function Remove-SymbolFiles {
         Remove-Item -Force
 }
 
+function Convert-MacOSReadmeToBareExecutable {
+    param (
+        [string]$outputDir
+    )
+
+    $readmePath = Join-Path $outputDir "README.md"
+    if (-not (Test-Path $readmePath)) { return }
+
+    $readme = Get-Content -Path $readmePath -Raw -Encoding utf8
+    $readme = $readme.Replace("run_xboxdownload.command XboxDownload.app", "run_xboxdownload.command XboxDownload")
+    $readme = $readme.Replace("chmod +x run_xboxdownload.command", "chmod +x run_xboxdownload.command XboxDownload")
+    $readme = $readme.Replace("XboxDownload.app", "XboxDownload")
+    [System.IO.File]::WriteAllText($readmePath, $readme, [System.Text.UTF8Encoding]::new($false))
+}
+
 # --------------------------------------------------
 # Menu
 # --------------------------------------------------
@@ -101,6 +116,10 @@ function Publish-Target {
                 Write-Host "[WARN] File not found: $src" -ForegroundColor Yellow
             }
         }
+    }
+
+    if ($rid -like "osx*") {
+        Convert-MacOSReadmeToBareExecutable $outputDir
     }
 
     # -------------------------------

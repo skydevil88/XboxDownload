@@ -43,6 +43,20 @@ copy_readme() {
     [[ -f "$src" ]] && cp -f "$src" "$output_dir/README.md"
 }
 
+copy_bare_macos_readme() {
+    local output_dir="$1"
+    local src="$SCRIPT_DIR/README.md"
+    local dest="$output_dir/README.md"
+
+    [[ -f "$src" ]] || return
+
+    sed \
+        -e 's/run_xboxdownload\.command XboxDownload\.app/run_xboxdownload.command XboxDownload/g' \
+        -e 's/chmod +x run_xboxdownload\.command/chmod +x run_xboxdownload.command XboxDownload/g' \
+        -e 's/XboxDownload\.app/XboxDownload/g' \
+        "$src" > "$dest"
+}
+
 copy_run_script() {
     local output_dir="$1"
     local file_name="$2"
@@ -241,8 +255,12 @@ publish_target() {
     echo -e "\033[92m[OK] Publish success: $output_dir\033[0m"
 
     if [[ "$rid" == osx* ]]; then
-        create_macos_app_bundle "$output_dir" "$output_rid"
-        copy_run_script "$output_dir" "run_xboxdownload.command"
+        if [[ "$(uname -s)" == "Darwin" ]]; then
+            create_macos_app_bundle "$output_dir" "$output_rid"
+            copy_run_script "$output_dir" "run_xboxdownload.command"
+        else
+            copy_bare_macos_readme "$output_dir"
+        fi
     fi
 
     # -------------------------------
