@@ -266,7 +266,7 @@
     <x:String x:Key="SpeedTest.Search">Search</x:String>
 
     <x:String x:Key="SpeedTest.ImportIp.Select.Display">Please select IP to import</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Select.Hint">Please disable any VPN or accelerator before testing. Download speed conversion: 1 MiB/s ≈ 8.389 Mbps.</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Select.Hint">Please disable any VPN or accelerator before testing. Download speed conversion: 1 MiB/s = 8.388608 Mbps.</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Akamai.Display">1. Akamai (IPv4)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Akamai.Hint">Includes domains for Xbox, PS, NS, EA, Battle.net, Epic, Ubisoft, Riot Games, Rockstar, Spotify, etc.&#x0a;Most Akamai-based domains can be added manually in the 'CDN' tab.</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Display">2. Akamai (Optimized IP list)</x:String>

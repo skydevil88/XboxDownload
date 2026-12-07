@@ -266,7 +266,7 @@
     <x:String x:Key="SpeedTest.Search">搜索</x:String>
 
     <x:String x:Key="SpeedTest.ImportIp.Select.Display">請選擇導入 IP</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Select.Hint">請關閉加速器、代理軟體再開始測速，國內IP一般只需測本省IP，可以使用搜索功能查找；下載速度換算公式：1 MiB/s ≈ 8.389 Mbps。</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Select.Hint">請關閉加速器、代理軟體再開始測速，國內IP一般只需測本省IP，可以使用搜索功能查找；下載速度換算公式：1 MiB/s = 8.388608 Mbps。</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Akamai.Display">1. Akamai (IPv4)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Akamai.Hint">包括 Xbox、PS、NS、EA、戰網、Epic、育碧、Riot Games、Rockstar、Spotify 等&#x0a;其它使用了 Akamai CDN 服務的域名，大部分都可以在 'CDN' 標籤頁自行添加來使用。</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Display">2. Akamai (優選 IP)</x:String>
