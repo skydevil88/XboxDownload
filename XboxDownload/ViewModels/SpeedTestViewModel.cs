@@ -826,7 +826,7 @@ public partial class SpeedTestViewModel : ViewModelBase
         if (uri != null)
         {
 
-            var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; //国外IP测试下载30M，国内IP测试下载50M
+            var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; // 国外 IP 测试下载 30 MiB，国内 IP 测试下载 50 MiB
             var timeout = TimeSpan.FromSeconds(SelectedTimeout);
             var userAgent = uri.Host.EndsWith(".nintendo.net") ? "XboxDownload/Nintendo NX" : "XboxDownload";
 
@@ -879,7 +879,7 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         if (uri != null)
         {
-            var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; //国外IP测试下载30M，国内IP测试下载50M
+            var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; // 国外 IP 测试下载 30 MiB，国内 IP 测试下载 50 MiB
             var timeout = TimeSpan.FromSeconds(SelectedTimeout);
             var userAgent = uri.Host.EndsWith(".nintendo.net") ? "XboxDownload/Nintendo NX" : "XboxDownload";
 
@@ -936,7 +936,7 @@ public partial class SpeedTestViewModel : ViewModelBase
     /// <summary>
     /// 上传在中国大陆区域测速良好的 Akamai 节点信息。
     /// 仅在启用上传功能、界面显示上传选项、当前语言为简体中文，
-    /// 且 IP 项中存在指定亚洲地区（如香港、日本等）测速大于等于 20 的节点时才会执行上传。
+    /// 且 IP 项中存在指定亚洲地区（如香港、日本等）测速大于等于 20 MiB 的节点时才会执行上传。
     /// 上传前通过 API 判断是否处于中国大陆地区（排除港澳台）。
     /// </summary>
     private async Task UploadPreferredAkamaiIpsIfInChinaAsync()

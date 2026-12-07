@@ -33,8 +33,8 @@ public static class SpeedTestService
             ? $"{nameof(XboxDownload)}/Nintendo NX"
             : nameof(XboxDownload);
 
-        const long totalSize = 30L * 1024 * 1024;      // 30MB
-        const long chunkSize = 10L * 1024 * 1024;      // 10MB
+        const long totalSize = 30L * 1024 * 1024;      // 30MiB
+        const long chunkSize = 10L * 1024 * 1024;      // 10MiB
         const long maxStart = totalSize - chunkSize;
         var random = Random.Shared;
         var rangeFrom = random.NextInt64(0, maxStart + 1);
