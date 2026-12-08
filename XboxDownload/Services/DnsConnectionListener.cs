@@ -432,8 +432,8 @@ public class DnsConnectionListener(ServiceViewModel serviceViewModel)
             var isXboxGlobalIpSpecified = !string.IsNullOrWhiteSpace(serviceViewModel.XboxGlobalIp);
             var ipMap = new List<(string host, Func<string?> get, Action<string> set, Action<byte[]?> setBytes)>
             {
-                ("assets2.xboxlive.cn", () => serviceViewModel.XboxCn1Ip, val => serviceViewModel.XboxCn1Ip = val, val => xboxCn1Ip = val),
-                ("dlassets2.xboxlive.cn", () => serviceViewModel.XboxCn2Ip, val => serviceViewModel.XboxCn2Ip = val, val => xboxCn2Ip = val),
+                ("assets1.xboxlive.cn", () => serviceViewModel.XboxCn1Ip, val => serviceViewModel.XboxCn1Ip = val, val => xboxCn1Ip = val),
+                ("dlassets.xboxlive.cn", () => serviceViewModel.XboxCn2Ip, val => serviceViewModel.XboxCn2Ip = val, val => xboxCn2Ip = val),
                 ("tlu.dl.delivery.mp.microsoft.com", () => serviceViewModel.XboxAppIp, val => serviceViewModel.XboxAppIp = val, val => xboxAppIp = val),
                 ("gst.prod.dl.playstation.net", () => serviceViewModel.PsIp, val => serviceViewModel.PsIp = val, val => psIp = val),
                 ("atum.hac.lp1.d4c.nintendo.net", () => serviceViewModel.NsIp, val => serviceViewModel.NsIp = val, val => nsIp = val),
@@ -454,7 +454,7 @@ public class DnsConnectionListener(ServiceViewModel serviceViewModel)
             }
             else
             {
-                ipMap.Add(("assets2.xboxlive.com", () => serviceViewModel.XboxGlobalIp, val => serviceViewModel.XboxGlobalIp = val, val => xboxGlobalIp = val));
+                ipMap.Add(("assets1.xboxlive.com", () => serviceViewModel.XboxGlobalIp, val => serviceViewModel.XboxGlobalIp = val, val => xboxGlobalIp = val));
             }
 
             var ipResolveTasks = ipMap.Select(async tuple =>
