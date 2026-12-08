@@ -624,7 +624,7 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
         var key = result.Groups["ContentId"].Value.ToLowerInvariant();
         if (MsiXvcRegex().IsMatch(tmpPath))
         {
-            //WindeosPC
+            //WindowsPC
         }
         else if (XsXvcRegex().IsMatch(tmpPath))
         {

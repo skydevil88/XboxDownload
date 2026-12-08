@@ -281,5 +281,4 @@ public static class DnsMappingGenerator
         Blacklist,  // Domains that should be blocked (e.g., mapped to 0.0.0.0)
         All         // All of the above combined
     }
-
 }
