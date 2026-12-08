@@ -11,6 +11,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -109,9 +110,9 @@ public partial class ServiceViewModel : ObservableObject
 
         var sb = new StringBuilder();
         AppendLimit("DownBackLimitBpsProvider", "DownBackLimitBps", "Service.Service.BackgroundLimit",
-            v => $"{Math.Round(double.Parse(v) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
+            v => $"{Math.Round(double.Parse(v, CultureInfo.InvariantCulture) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
         AppendLimit("DownloadForegroundLimitBpsProvider", "DownloadForegroundLimitBps", "Service.Service.ForegroundLimit",
-            v => $"{Math.Round(double.Parse(v) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
+            v => $"{Math.Round(double.Parse(v, CultureInfo.InvariantCulture) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
         AppendLimit("DownBackLimitPctProvider", "DownBackLimitPct", "Service.Service.BackgroundLimit",
             v => $"{v}%");
         AppendLimit("DownloadForegroundLimitPctProvider", "DownloadForegroundLimitPct", "Service.Service.ForegroundLimit",
@@ -131,7 +132,7 @@ public partial class ServiceViewModel : ObservableObject
             if (dic.TryGetValue(providerKey, out var provider) && provider == "SettingsProvider" &&
                 dic.TryGetValue(valueKey, out var value))
             {
-                sb.Append(ResourceHelper.GetString(resourceKey) + " " + format(value) + "，");
+                sb.Append($"{ResourceHelper.GetString(resourceKey)}  {format(value)}, ");
             }
         }
     }
