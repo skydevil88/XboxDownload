@@ -427,8 +427,8 @@ public partial class SpeedTestViewModel : ViewModelBase
         var count = lines.Count(line => !line.StartsWith('#')); // 排除以 # 开头的行（忽略前导空格）
 
         var cnXboxDownloadHint = App.IsSimplifiedChinese && exportContent.Contains(".xboxlive.cn") ?
-                $"{Environment.NewLine}提示：{Environment.NewLine}国内 Xbox 游戏下载有时会使用 .com 域名。{Environment.NewLine}可通过“锁定 Xbox 国内 CDN 下载服务器”进行加速。" :
-                "";
+            $"{Environment.NewLine}提示：{Environment.NewLine}国内 Xbox 游戏下载有时会使用 .com 域名，{Environment.NewLine}PC 用户可通过“锁定 Xbox 国内 CDN 下载服务器”进行加速，{Environment.NewLine}主机用户只能使用监听跳转国内。" :
+            "";
 
         await DialogHelper.ShowInfoDialogAsync(
             ResourceHelper.GetString("SpeedTest.MenuItem.ExportRules"),
@@ -562,7 +562,7 @@ public partial class SpeedTestViewModel : ViewModelBase
                 .Count(line => !string.IsNullOrWhiteSpace(line));
 
             var cnXboxDownloadHint = App.IsSimplifiedChinese && dnsMapping.Contains(".xboxlive.cn") ?
-                $"{Environment.NewLine}提示：{Environment.NewLine}国内 Xbox 游戏下载有时会使用 .com 域名。{Environment.NewLine}可通过“锁定 Xbox 国内 CDN 下载服务器”进行加速。" :
+                $"{Environment.NewLine}提示：{Environment.NewLine}国内 Xbox 游戏下载有时会使用 .com 域名，{Environment.NewLine}PC 用户可通过“锁定 Xbox 国内 CDN 下载服务器”进行加速，{Environment.NewLine}主机用户只能使用监听跳转国内。" :
                 "";
 
             await DialogHelper.ShowInfoDialogAsync(
