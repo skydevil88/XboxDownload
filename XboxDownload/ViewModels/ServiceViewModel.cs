@@ -80,10 +80,10 @@ public partial class ServiceViewModel : ObservableObject
     {
         IPAddress[] ips =
         [
-            IPAddress.Parse("2400:3200::1"), //Alibaba Cloud
-            IPAddress.Parse("2402:4e00::"), //Tencent Cloud
-            IPAddress.Parse("2001:4860:4860::8888"), //Google
-            IPAddress.Parse("2606:4700:4700::1111") //Cloudflare 
+            IPAddress.Parse("2400:3200::1"),            //Alibaba Cloud
+            IPAddress.Parse("2402:4e00::"),             //Tencent Cloud
+            IPAddress.Parse("2001:4860:4860::8888"),    //Google
+            IPAddress.Parse("2606:4700:4700::1111")     //Cloudflare
         ];
         var fastestIp = await HttpClientHelper.GetFastestHttpsIpAsync(ips);
         IsIPv6Support = fastestIp != null;

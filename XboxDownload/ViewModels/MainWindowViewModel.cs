@@ -122,7 +122,6 @@ public partial class MainWindowViewModel(
         ToolsViewModel.LanguageChanged();
 
         App.TrayIconService.UpdateToolTip();
-
     }
 
     [RelayCommand]

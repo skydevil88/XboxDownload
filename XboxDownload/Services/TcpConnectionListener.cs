@@ -523,8 +523,8 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
                             case "us.cdn.blizzard.com":
                             case "eu.cdn.blizzard.com":
                             case "kr.cdn.blizzard.com":
-                            case "level3.blizzard.com":
                             case "blizzard.gcdn.cloudn.co.kr":
+                            case "level3.blizzard.com":
                                 redirect = true;
                                 newHost = "blzddist1-a.akamaihd.net";
                                 break;

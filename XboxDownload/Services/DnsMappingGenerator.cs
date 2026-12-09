@@ -104,12 +104,10 @@ public static class DnsMappingGenerator
                 "us.cdn.blizzard.com",
                 "eu.cdn.blizzard.com",
                 "kr.cdn.blizzard.com",
-                "level3.blizzard.com",
-                "blizzard.gcdn.cloudn.co.kr"
+                "blizzard.gcdn.cloudn.co.kr",
+                "level3.blizzard.com"
             ],
-            [
-                "level3.ssl.blizzard.com"
-            ]
+            []
         )
     };
 
