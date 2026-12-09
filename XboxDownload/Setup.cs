@@ -3,6 +3,7 @@ using System;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Reflection;
 using XboxDownload.Helpers.Network;
 using XboxDownload.Services;
@@ -49,15 +50,48 @@ public static class Setup
         return services.BuildServiceProvider();
     }
 
-    private static SocketsHttpHandler CreateBaseHandler(bool isSpeedTest = false) => new()
+    private static SocketsHttpHandler CreateBaseHandler(bool isSpeedTest = false)
     {
-        UseCookies = false,
-        EnableMultipleHttp2Connections = true,
-        AutomaticDecompression = isSpeedTest ? DecompressionMethods.None : DecompressionMethods.All,
-        PooledConnectionLifetime = isSpeedTest ? TimeSpan.Zero : TimeSpan.FromMinutes(5),
-        PooledConnectionIdleTimeout = isSpeedTest ? TimeSpan.Zero :TimeSpan.FromMinutes(2),
-        MaxConnectionsPerServer = isSpeedTest ? 50 : 20,
-        AllowAutoRedirect = !isSpeedTest,
-        UseProxy = !isSpeedTest
-    };
+        var handler = new SocketsHttpHandler
+        {
+            UseCookies = false,
+            EnableMultipleHttp2Connections = true,
+            AutomaticDecompression = isSpeedTest ? DecompressionMethods.None : DecompressionMethods.All,
+            PooledConnectionLifetime = isSpeedTest ? TimeSpan.Zero : TimeSpan.FromMinutes(5),
+            PooledConnectionIdleTimeout = isSpeedTest ? TimeSpan.Zero : TimeSpan.FromMinutes(2),
+            MaxConnectionsPerServer = isSpeedTest ? 50 : 20,
+            AllowAutoRedirect = !isSpeedTest,
+            UseProxy = !isSpeedTest
+        };
+
+        if (isSpeedTest)
+        {
+            handler.ConnectCallback = async (context, token) =>
+            {
+                context.InitialRequestMessage.Options.TryGetValue(HttpClientHelper.SpeedTestIpOption, out var requestedIp);
+                var socket = requestedIp != null
+                    ? new Socket(requestedIp.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
+                    : new Socket(SocketType.Stream, ProtocolType.Tcp)
+                {
+                    NoDelay = true
+                };
+
+                try
+                {
+                    if (requestedIp != null)
+                        await socket.ConnectAsync(requestedIp, context.DnsEndPoint.Port, token);
+                    else
+                        await socket.ConnectAsync(context.DnsEndPoint, token);
+                    return new NetworkStream(socket, ownsSocket: true);
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            };
+        }
+
+        return handler;
+    }
 }

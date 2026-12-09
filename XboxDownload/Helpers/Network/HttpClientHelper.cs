@@ -21,6 +21,8 @@ namespace XboxDownload.Helpers.Network;
 
 public class HttpClientHelper
 {
+    public static readonly HttpRequestOptionsKey<IPAddress> SpeedTestIpOption = new(nameof(SpeedTestIpOption));
+
     private static IHttpClientFactory? HttpClientFactory => App.Services?.GetRequiredService<IHttpClientFactory>();
 
     public static async Task<string> GetStringContentAsync(string url, string method = "GET", string? postData = null, string? contentType = null, Dictionary<string, string>? headers = null, int timeout = 30000, string? name = null, string? charset = null, CancellationToken token = default)
@@ -163,67 +165,16 @@ public class HttpClientHelper
 
     public static async Task<(HttpResponseMessage? Response, long Latency)> MeasureHttpLatencyAsync(Uri uri, IPAddress ip, TimeSpan timeout, long rangeFrom = 0, long rangeTo = 0, string? userAgent = null, CancellationToken token = default)
     {
-        using var handler = new SocketsHttpHandler();
-        handler.UseProxy = false;
-        handler.AllowAutoRedirect = false;
-        handler.AutomaticDecompression = DecompressionMethods.None;
-        handler.PooledConnectionLifetime = TimeSpan.Zero;
-        handler.PooledConnectionIdleTimeout = TimeSpan.Zero;
-        handler.ConnectTimeout = timeout;
-        handler.ConnectCallback = async (context, cancellationToken) =>
-        {
-            var tcp = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
-            {
-                NoDelay = true
-            };
-
-            try
-            {
-                await tcp.ConnectAsync(ip, uri.Port, cancellationToken);
-            }
-            catch
-            {
-                tcp.Dispose();
-                throw;
-            }
-
-            var networkStream = new NetworkStream(tcp, ownsSocket: true);
-
-            if (context.InitialRequestMessage.RequestUri?.Scheme != Uri.UriSchemeHttps)
-                return networkStream;
-
-            var ssl = new SslStream(
-                networkStream,
-                leaveInnerStreamOpen: false,
-                (_, _, _, errors) => errors == SslPolicyErrors.None
-            );
-
-            try
-            {
-                await ssl.AuthenticateAsClientAsync(
-                    context.InitialRequestMessage.RequestUri.Host,
-                    null,
-                    checkCertificateRevocation: false
-                );
-            }
-            catch
-            {
-                tcp.Dispose();
-                await ssl.DisposeAsync();
-                throw;
-            }
-
-            return ssl;
-        };
-
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
         cts.CancelAfter(timeout);
 
         try
         {
-            using var client = new HttpClient(handler, disposeHandler: true);
+            var client = HttpClientFactory?.CreateClient(HttpClientNames.SpeedTest);
+            if (client == null) return (null, -1);
 
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            request.Options.Set(SpeedTestIpOption, ip);
             request.Headers.Range = new RangeHeaderValue(rangeFrom, rangeTo);
             request.Headers.UserAgent.ParseAdd(string.IsNullOrEmpty(userAgent) ? nameof(XboxDownload) : userAgent);
 
