@@ -4,7 +4,6 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Net.Security;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
@@ -56,8 +55,7 @@ public static class Setup
 
     private static HttpMessageHandler CreateBaseHandler() => new DirectIpRoutingHandler(
         CreateDefaultHandler(),
-        CreateDirectIpHandler(),
-        CreateDirectIpHandler(ignoreCertificateValidation: true));
+        CreateDirectIpHandler());
 
     private static SocketsHttpHandler CreateDefaultHandler() => new()
     {
@@ -94,7 +92,7 @@ public static class Setup
         return handler;
     }
 
-    private static SocketsHttpHandler CreateDirectIpHandler(bool ignoreCertificateValidation = false)
+    private static SocketsHttpHandler CreateDirectIpHandler()
     {
         var handler = new SocketsHttpHandler
         {
@@ -105,13 +103,6 @@ public static class Setup
             AllowAutoRedirect = false,
             UseProxy = false
         };
-        if (ignoreCertificateValidation)
-        {
-            handler.SslOptions = new SslClientAuthenticationOptions
-            {
-                RemoteCertificateValidationCallback = (_, _, _, _) => true
-            };
-        }
         handler.ConnectCallback = (context, token) =>
         {
             if (!context.InitialRequestMessage.Options.TryGetValue(HttpClientHelper.TargetIpOption, out var ip))
@@ -145,18 +136,15 @@ public static class Setup
         }
     }
 
-    private sealed class DirectIpRoutingHandler(HttpMessageHandler defaultHandler, HttpMessageHandler directIpHandler, HttpMessageHandler insecureDirectIpHandler) : HttpMessageHandler
+    private sealed class DirectIpRoutingHandler(HttpMessageHandler defaultHandler, HttpMessageHandler directIpHandler) : HttpMessageHandler
     {
         private readonly HttpMessageInvoker _defaultInvoker = new(defaultHandler);
         private readonly HttpMessageInvoker _directIpInvoker = new(directIpHandler);
-        private readonly HttpMessageInvoker _insecureDirectIpInvoker = new(insecureDirectIpHandler);
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            !request.Options.TryGetValue(HttpClientHelper.TargetIpOption, out _)
-                ? _defaultInvoker.SendAsync(request, cancellationToken)
-                : request.Options.TryGetValue(HttpClientHelper.IgnoreCertificateValidationOption, out var ignoreCertificateValidation) && ignoreCertificateValidation
-                    ? _insecureDirectIpInvoker.SendAsync(request, cancellationToken)
-                    : _directIpInvoker.SendAsync(request, cancellationToken);
+            request.Options.TryGetValue(HttpClientHelper.TargetIpOption, out _)
+                ? _directIpInvoker.SendAsync(request, cancellationToken)
+                : _defaultInvoker.SendAsync(request, cancellationToken);
 
         protected override void Dispose(bool disposing)
         {
@@ -164,7 +152,6 @@ public static class Setup
             {
                 _defaultInvoker.Dispose();
                 _directIpInvoker.Dispose();
-                _insecureDirectIpInvoker.Dispose();
             }
             base.Dispose(disposing);
         }

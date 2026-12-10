@@ -22,13 +22,12 @@ namespace XboxDownload.Helpers.Network;
 public class HttpClientHelper
 {
     public static readonly HttpRequestOptionsKey<IPAddress> TargetIpOption = new(nameof(TargetIpOption));
-    public static readonly HttpRequestOptionsKey<bool> IgnoreCertificateValidationOption = new(nameof(IgnoreCertificateValidationOption));
 
     private static IHttpClientFactory? HttpClientFactory => App.Services?.GetRequiredService<IHttpClientFactory>();
 
-    public static async Task<string> GetStringContentAsync(string url, string method = "GET", string? postData = null, string? contentType = null, Dictionary<string, string>? headers = null, int timeout = 30000, string? name = null, string? charset = null, IPAddress? directIp = null, bool ignoreCertificateValidation = false, CancellationToken token = default)
+    public static async Task<string> GetStringContentAsync(string url, string method = "GET", string? postData = null, string? contentType = null, Dictionary<string, string>? headers = null, int timeout = 30000, string? name = null, string? charset = null, IPAddress? directIp = null, CancellationToken token = default)
     {
-        using var response = await SendRequestAsync(url, method, postData, contentType, headers, timeout, name, directIp, ignoreCertificateValidation, token);
+        using var response = await SendRequestAsync(url, method, postData, contentType, headers, timeout, name, directIp, token);
         if (response is not { IsSuccessStatusCode: true }) return string.Empty;
         try
         {
@@ -42,7 +41,7 @@ public class HttpClientHelper
         }
     }
 
-    public static async Task<HttpResponseMessage?> SendRequestAsync(string url, string method = "GET", string? postData = null, string? contentType = null, Dictionary<string, string>? headers = null, int timeout = 30000, string? name = null, IPAddress? directIp = null, bool ignoreCertificateValidation = false, CancellationToken token = default)
+    public static async Task<HttpResponseMessage?> SendRequestAsync(string url, string method = "GET", string? postData = null, string? contentType = null, Dictionary<string, string>? headers = null, int timeout = 30000, string? name = null, IPAddress? directIp = null, CancellationToken token = default)
     {
         var client = HttpClientFactory?.CreateClient(name ?? HttpClientNames.Default);
         if (client == null) return null;
@@ -50,9 +49,6 @@ public class HttpClientHelper
         using var request = new HttpRequestMessage(new HttpMethod(method), url);
         if (directIp != null)
             request.Options.Set(TargetIpOption, directIp);
-        if (ignoreCertificateValidation)
-            request.Options.Set(IgnoreCertificateValidationOption, true);
-
         if (headers != null)
         {
             foreach (var (key, value) in headers)
