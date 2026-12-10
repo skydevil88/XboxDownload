@@ -27,7 +27,7 @@ fg.microsoft.map.fastly.net		# Fastly
 ```
 或者参考 https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867 通过Dnsmasq（DHCP/DNS）做SRV转发
 
-另外把 assets1 assets2 拆分，避免 assets1 域名抽风时全部不能连接。
+另外把 assets1、assets2 拆分，避免 assets1 域名抽风时全部不能连接。
 
 ## 方法一：Lighttpd 
 B站视频教程：https://www.bilibili.com/video/BV1wP4y1G7zf
@@ -80,7 +80,7 @@ $HTTP["host"] == "dlassets2.xboxlive.com" {
     url.redirect = ( "(.*)" => "http://dlassets2.xboxlive.cn$1" )
 }
 
-# 4. 其他相关微软 CDN / SRV 转发域名重定向到 assets1
+# 4. 其他相关微软 CDN / SRV 转发域名重定向到 assets2
 $HTTP["host"] =~ "^(5\.xb\.delivery\.microsoft\.com|assets1\.xboxlive\.com\.edgesuite\.net|cl-glcb907925\.gcdn\.co|fg\.microsoft\.map\.fastly\.net)$" {
     url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
 }
