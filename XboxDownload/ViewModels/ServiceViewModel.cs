@@ -678,7 +678,7 @@ public partial class ServiceViewModel : ObservableObject
         SettingsManager.Save(App.Settings);
     }
 
-    public ObservableCollection<ServiceModels> Logs { get; } = [];
+    private ObservableCollection<ServiceModels> Logs { get; } = [];
 
     public void AddLog(string method, string content, string ip)
     {

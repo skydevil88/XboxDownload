@@ -73,6 +73,7 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
         sanBuilder.AddDnsName("*.akamai.net");
         sanBuilder.AddDnsName("*.akamaihd.net");
         sanBuilder.AddDnsName("*.akamaized.net");
+        sanBuilder.AddDnsName("level3.ssl.blizzard.com");
 
         // Load SNI proxy file if exists
         if (App.Settings.IsLocalProxyEnabled)
@@ -414,200 +415,167 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
         }
     }
 
-    private async Task HttpThread(Socket socket)
+    private Task HttpThread(Socket socket)
     {
-        if (socket.Connected)
+        try
         {
-            socket.SendTimeout = 30000;
-            socket.ReceiveTimeout = 30000;
-            try
+            if (socket.Connected)
             {
-                while (serviceViewModel.IsListening && socket.Connected)
+                socket.SendTimeout = 30000;
+                socket.ReceiveTimeout = 30000;
+                try
                 {
-                    if (!TryReadHttpRequestStart(socket, out var request)) break;
-                    var headers = request.Headers;
-
-                    var result = HttpRequestMethodAndPathRegex().Match(headers);
-                    if (!result.Success) break;
-                    var filePath = BaseUrlRegex().Replace(result.Groups["path"].Value.Trim(), "");
-
-                    result = HostHeaderRegex().Match(headers);
-                    if (!result.Success) break;
-                    var host = result.Groups["host"].Value.Trim().ToLowerInvariant();
-
-                    var tmpPath = QueryStringRegex().Replace(filePath, "");
-                    if (TryGetLocalUploadPath(tmpPath, out var localPath))
+                    while (serviceViewModel.IsListening && socket.Connected)
                     {
-                        SendLocalUploadFile(headers, filePath, localPath, new SocketResponseWriter(socket), ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
-                    }
-                    else
-                    {
-                        var redirect = false;
-                        var newHost = string.Empty;
-                        switch (host)
+                        if (!TryReadHttpRequestStart(socket, out var request)) break;
+                        var headers = request.Headers;
+
+                        var result = HttpRequestMethodAndPathRegex().Match(headers);
+                        if (!result.Success) break;
+                        var filePath = BaseUrlRegex().Replace(result.Groups["path"].Value.Trim(), "");
+
+                        result = HostHeaderRegex().Match(headers);
+                        if (!result.Success) break;
+                        var host = result.Groups["host"].Value.Trim().ToLowerInvariant();
+
+                        var tmpPath = QueryStringRegex().Replace(filePath, "");
+                        if (TryGetLocalUploadPath(tmpPath, out var localPath))
                         {
-                            case "xvcf1.xboxlive.com":
-                            case "assets1.xboxlive.com":
-                            case "d1.xboxlive.com":
-                                if (App.Settings.IsXboxGameDownloadLinksShown)
-                                {
-                                    redirect = true;
-                                    newHost = DnsConnectionListener.Ipv4ServiceMapBackup.IsEmpty && ((_isSimplifiedChinese && string.IsNullOrWhiteSpace(App.Settings.XboxGlobalIp)) || App.Settings.XboxGlobalIp == App.Settings.LocalIp)
-                                        ? "assets2.xboxlive.cn"
-                                        : "assets2.xboxlive.com";
-                                }
-                                else if (_isSimplifiedChinese)
-                                {
-                                    redirect = true;
-                                    newHost = "assets1.xboxlive.cn";
-                                }
-                                if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
-                                    _ = UpdateGameUrl(host, tmpPath);
-                                break;
-                            case "xvcf2.xboxlive.com":
-                            case "assets2.xboxlive.com":
-                            case "d2.xboxlive.com":
-                                redirect = true;
-                                newHost = "assets2.xboxlive.cn";
-                                if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
-                                    _ = UpdateGameUrl(host, tmpPath);
-                                break;
-                            case "dlassets.xboxlive.com":
-                                if (App.Settings.IsXboxGameDownloadLinksShown)
-                                {
-                                    redirect = true;
-                                    newHost = DnsConnectionListener.Ipv4ServiceMapBackup.IsEmpty && ((_isSimplifiedChinese && string.IsNullOrWhiteSpace(App.Settings.XboxGlobalIp)) || App.Settings.XboxGlobalIp == App.Settings.LocalIp)
-                                        ? "dlassets2.xboxlive.cn"
-                                        : "dlassets2.xboxlive.com";
-                                }
-                                else if (_isSimplifiedChinese)
-                                {
-                                    redirect = true;
-                                    newHost = "dlassets.xboxlive.cn";
-                                }
-                                if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
-                                    _ = UpdateGameUrl(host, tmpPath);
-                                break;
-                            case "dlassets2.xboxlive.com":
-                                redirect = true;
-                                newHost = "dlassets2.xboxlive.cn";
-                                if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
-                                    _ = UpdateGameUrl(host, tmpPath);
-                                break;
-                            case "assets1.xboxlive.cn":
-                            case "d1.xboxlive.cn":
-                                if (App.Settings.IsXboxGameDownloadLinksShown)
-                                {
+                            SendLocalUploadFile(headers, filePath, localPath, new SocketResponseWriter(socket), ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                        }
+                        else
+                        {
+                            var redirect = false;
+                            var newHost = string.Empty;
+                            switch (host)
+                            {
+                                case "xvcf1.xboxlive.com":
+                                case "assets1.xboxlive.com":
+                                case "d1.xboxlive.com":
+                                    if (App.Settings.IsXboxGameDownloadLinksShown)
+                                    {
+                                        redirect = true;
+                                        newHost = DnsConnectionListener.Ipv4ServiceMapBackup.IsEmpty && ((_isSimplifiedChinese && string.IsNullOrWhiteSpace(App.Settings.XboxGlobalIp)) || App.Settings.XboxGlobalIp == App.Settings.LocalIp)
+                                            ? "assets2.xboxlive.cn"
+                                            : "assets2.xboxlive.com";
+                                    }
+                                    else if (_isSimplifiedChinese)
+                                    {
+                                        redirect = true;
+                                        newHost = "assets1.xboxlive.cn";
+                                    }
+                                    if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
+                                        _ = UpdateGameUrl(host, tmpPath);
+                                    break;
+                                case "xvcf2.xboxlive.com":
+                                case "assets2.xboxlive.com":
+                                case "d2.xboxlive.com":
                                     redirect = true;
                                     newHost = "assets2.xboxlive.cn";
                                     if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
                                         _ = UpdateGameUrl(host, tmpPath);
-                                }
-                                break;
-                            case "dlassets.xboxlive.cn":
-                                if (App.Settings.IsXboxGameDownloadLinksShown)
-                                {
+                                    break;
+                                case "dlassets.xboxlive.com":
+                                    if (App.Settings.IsXboxGameDownloadLinksShown)
+                                    {
+                                        redirect = true;
+                                        newHost = DnsConnectionListener.Ipv4ServiceMapBackup.IsEmpty && ((_isSimplifiedChinese && string.IsNullOrWhiteSpace(App.Settings.XboxGlobalIp)) || App.Settings.XboxGlobalIp == App.Settings.LocalIp)
+                                            ? "dlassets2.xboxlive.cn"
+                                            : "dlassets2.xboxlive.com";
+                                    }
+                                    else if (_isSimplifiedChinese)
+                                    {
+                                        redirect = true;
+                                        newHost = "dlassets.xboxlive.cn";
+                                    }
+                                    if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
+                                        _ = UpdateGameUrl(host, tmpPath);
+                                    break;
+                                case "dlassets2.xboxlive.com":
                                     redirect = true;
                                     newHost = "dlassets2.xboxlive.cn";
                                     if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
                                         _ = UpdateGameUrl(host, tmpPath);
-                                }
-                                break;
-                            case "5.xb.delivery.microsoft.com":
-                            case "assets1.xboxlive.com.edgesuite.net":
-                            case "cl-glcb907925.gcdn.co":
-                            case "fg.microsoft.map.fastly.net":
-                                redirect = true;
-                                newHost = _isSimplifiedChinese ? "assets2.xboxlive.cn" : "assets2.xboxlive.com";
-                                break;
-                            case "us.cdn.blizzard.com":
-                            case "eu.cdn.blizzard.com":
-                            case "kr.cdn.blizzard.com":
-                            case "blizzard.gcdn.cloudn.co.kr":
-                            case "level3.blizzard.com":
-                                redirect = true;
-                                newHost = "blzddist1-a.akamaihd.net";
-                                break;
-                        }
-                        if (redirect)
-                        {
-                            var url = $"http://{newHost}{filePath}";
-                            WriteRedirect(new SocketResponseWriter(socket), url);
-                            if (serviceViewModel.IsLogging)
-                                serviceViewModel.AddLog("HTTP 302", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
-                        }
-                        else
-                        {
-                            var fileFound = false;
-                            var url = $"http://{host}{filePath}";
-                            switch (host)
-                            {
-                                case "blzddist1-a.akamaihd.net":
+                                    break;
+                                case "assets1.xboxlive.cn":
+                                case "d1.xboxlive.cn":
+                                    if (App.Settings.IsXboxGameDownloadLinksShown)
                                     {
-                                        if (IPAddress.TryParse(App.Settings.BattleIp, out var address) && address.AddressFamily == AddressFamily.InterNetworkV6)
-                                        {
-                                            var httpHeaders = new Dictionary<string, string>() { { "Host", host } };
-                                            result = RangeHeaderRegex().Match(headers);
-                                            if (result.Success) httpHeaders.Add("Range", result.Groups[1].Value.Trim());
-                                            using var response = await HttpClientHelper.SendRequestAsync(url.Replace(host, "[" + address + "]"), headers: httpHeaders);
-                                            if (response is { IsSuccessStatusCode: true })
-                                            {
-                                                fileFound = true;
-                                                var headersBytes = response.StatusCode == HttpStatusCode.PartialContent
-                                                    ? Encoding.ASCII.GetBytes($"HTTP/1.1 206 Partial Content\r\n{response.Content.Headers}{response.Headers}\r\n")
-                                                    : Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\n{response.Content.Headers}{response.Headers}\r\n");
-                                                SendAll(socket, headersBytes, headersBytes.Length);
-
-                                                var dataBuffer = ArrayPool<byte>.Shared.Rent(RelayBufferSize);
-                                                try
-                                                {
-                                                    var stream = await response.Content.ReadAsStreamAsync();
-                                                    int readLength;
-                                                    while ((readLength = await stream.ReadAsync(dataBuffer)) > 0)
-                                                    {
-                                                        if (!socket.Connected) break;
-                                                        SendAll(socket, dataBuffer, readLength);
-                                                    }
-                                                }
-                                                finally
-                                                {
-                                                    ArrayPool<byte>.Shared.Return(dataBuffer);
-                                                }
-                                            }
-                                        }
-                                        break;
-                                    }
-                                default:
-                                    if (App.Settings.IsLocalProxyEnabled && (DicSniProxy.ContainsKey(host) || DicSniProxy2.Any(kvp => kvp.Key.EndsWith(host))))
-                                    {
-                                        fileFound = true;
-                                        url = $"https://{host}{filePath}";
-                                        WriteRedirect(new SocketResponseWriter(socket), url);
-                                        if (serviceViewModel.IsLogging)
-                                            serviceViewModel.AddLog("HTTP 302", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                                        redirect = true;
+                                        newHost = "assets2.xboxlive.cn";
+                                        if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
+                                            _ = UpdateGameUrl(host, tmpPath);
                                     }
                                     break;
+                                case "dlassets.xboxlive.cn":
+                                    if (App.Settings.IsXboxGameDownloadLinksShown)
+                                    {
+                                        redirect = true;
+                                        newHost = "dlassets2.xboxlive.cn";
+                                        if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
+                                            _ = UpdateGameUrl(host, tmpPath);
+                                    }
+                                    break;
+                                case "5.xb.delivery.microsoft.com":
+                                case "assets1.xboxlive.com.edgesuite.net":
+                                case "cl-glcb907925.gcdn.co":
+                                case "fg.microsoft.map.fastly.net":
+                                    redirect = true;
+                                    newHost = _isSimplifiedChinese ? "assets2.xboxlive.cn" : "assets2.xboxlive.com";
+                                    break;
+                                case "us.cdn.blizzard.com":
+                                case "eu.cdn.blizzard.com":
+                                case "kr.cdn.blizzard.com":
+                                case "blizzard.gcdn.cloudn.co.kr":
+                                case "level3.blizzard.com":
+                                    redirect = true;
+                                    newHost = "blzddist1-a.akamaihd.net";
+                                    break;
                             }
-                            if (!fileFound)
+                            if (redirect)
                             {
-                                var response = Encoding.ASCII.GetBytes("File not found.");
-                                WriteHttpResponse(new SocketResponseWriter(socket), "404 Not Found", "text/html", response);
+                                var url = $"http://{newHost}{filePath}";
+                                WriteRedirect(new SocketResponseWriter(socket), url);
                                 if (serviceViewModel.IsLogging)
-                                    serviceViewModel.AddLog("HTTP 404", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                                    serviceViewModel.AddLog("HTTP 302", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                            }
+                            else
+                            {
+                                if (App.Settings.IsLocalProxyEnabled && (DicSniProxy.ContainsKey(host) || DicSniProxy2.Any(kvp => kvp.Key.EndsWith(host))))
+                                {
+                                    var url = $"https://{host}{filePath}";
+                                    WriteRedirect(new SocketResponseWriter(socket), url);
+                                    if (serviceViewModel.IsLogging)
+                                        serviceViewModel.AddLog("HTTP 302", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                                }
+                                else
+                                {
+                                    var url = $"http://{host}{filePath}";
+                                    var response = Encoding.ASCII.GetBytes("File not found.");
+                                    WriteHttpResponse(new SocketResponseWriter(socket), "404 Not Found", "text/html", response);
+                                    if (serviceViewModel.IsLogging)
+                                        serviceViewModel.AddLog("HTTP 404", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                                }
                             }
                         }
                     }
                 }
+                catch
+                {
+                    // ignored
+                }
+                finally
+                {
+                    socket.Close();
+                    socket.Dispose();
+                }
             }
-            catch
-            {
-                // ignored
-            }
-            finally
-            {
-                socket.Close();
-                socket.Dispose();
-            }
+
+            return Task.CompletedTask;
+        }
+        catch (Exception exception)
+        {
+            return Task.FromException(exception);
         }
     }
 
@@ -719,51 +687,69 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
                         {
                             var fileFound = false;
                             var url = $"https://{host}{filePath}";
-                            if (App.Settings.IsLocalProxyEnabled)
+                            switch (host)
                             {
-                                if (host == "github.com" && filePath.Contains("/releases/download/"))
-                                {
-                                    var fastestUrl = await HttpClientHelper.GetFastestProxyAsync(UpdateService.Proxies1, url, new Dictionary<string, string> { { "Range", "bytes=0-10239" } }, 3000);
-                                    if (fastestUrl != null)
+                                case "level3.ssl.blizzard.com":
+                                    if (IPAddress.TryParse(App.Settings.BattleIp, out var address))
                                     {
-                                        fileFound = true;
-                                        WriteRedirect(new StreamResponseWriter(ssl, socket), fastestUrl);
+                                        var proxyResult = await ExecuteSniProxyAsync(
+                                            host,
+                                            [address],
+                                            host,
+                                            null,
+                                            request,
+                                            ssl);
+                                        fileFound = proxyResult.IsOk;
                                     }
-                                }
-
-                                if (!fileFound)
-                                {
-                                    var (proxy, expectedHosts) = TryGetSniProxy(host);
-                                    if (proxy != null)
+                                    break;
+                                default:
+                                    if (App.Settings.IsLocalProxyEnabled)
                                     {
-                                        var remoteAddress = ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString();
-                                        if (serviceViewModel.IsLogging)
-                                            serviceViewModel.AddLog("Proxy", url, remoteAddress);
-
-                                        fileFound = true;
-                                        var ips = await ResolveSniProxyIpsAsync(proxy, host);
-
-                                        string? errMessage;
-                                        if (ips != null)
+                                        if (host == "github.com" && filePath.Contains("/releases/download/"))
                                         {
-                                            var proxyResult = await ExecuteSniProxyAsync(host, ips, proxy.Sni, expectedHosts, request, ssl);
-                                            errMessage = proxyResult.ErrorMessage;
-                                            if (!proxyResult.IsOk)
+                                            var fastestUrl = await HttpClientHelper.GetFastestProxyAsync(UpdateService.Proxies1, url, new Dictionary<string, string> { { "Range", "bytes=0-10239" } }, 3000);
+                                            if (fastestUrl != null)
                                             {
-                                                proxy.IpAddresses = null;
+                                                fileFound = true;
+                                                WriteRedirect(new StreamResponseWriter(ssl, socket), fastestUrl);
                                             }
                                         }
-                                        else errMessage = $"Unable to query domain {host}. Please check whether the DoH server is reachable. If necessary, enable proxy forwarding for the request.";
-                                        if (!string.IsNullOrEmpty(errMessage))
-                                        {
-                                            if (serviceViewModel.IsLogging)
-                                                serviceViewModel.AddLog("Proxy Error", $"{host}: {errMessage}", remoteAddress);
 
-                                            var response = Encoding.UTF8.GetBytes(errMessage);
-                                            WriteHttpResponse(new StreamResponseWriter(ssl, socket), "500 Server Error", "text/html; charset=utf-8", response, Encoding.UTF8);
+                                        if (!fileFound)
+                                        {
+                                            var (proxy, expectedHosts) = TryGetSniProxy(host);
+                                            if (proxy != null)
+                                            {
+                                                var remoteAddress = ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString();
+                                                if (serviceViewModel.IsLogging)
+                                                    serviceViewModel.AddLog("Proxy", url, remoteAddress);
+
+                                                fileFound = true;
+                                                var ips = await ResolveSniProxyIpsAsync(proxy, host);
+
+                                                string? errMessage;
+                                                if (ips != null)
+                                                {
+                                                    var proxyResult = await ExecuteSniProxyAsync(host, ips, proxy.Sni, expectedHosts, request, ssl);
+                                                    errMessage = proxyResult.ErrorMessage;
+                                                    if (!proxyResult.IsOk)
+                                                    {
+                                                        proxy.IpAddresses = null;
+                                                    }
+                                                }
+                                                else errMessage = $"Unable to query domain {host}. Please check whether the DoH server is reachable. If necessary, enable proxy forwarding for the request.";
+                                                if (!string.IsNullOrEmpty(errMessage))
+                                                {
+                                                    if (serviceViewModel.IsLogging)
+                                                        serviceViewModel.AddLog("Proxy Error", $"{host}: {errMessage}", remoteAddress);
+
+                                                    var response = Encoding.UTF8.GetBytes(errMessage);
+                                                    WriteHttpResponse(new StreamResponseWriter(ssl, socket), "500 Server Error", "text/html; charset=utf-8", response, Encoding.UTF8);
+                                                }
+                                            }
                                         }
                                     }
-                                }
+                                    break;
                             }
                             if (!fileFound)
                             {
@@ -1139,7 +1125,7 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
         return -1;
     }
 
-    private static async Task<(bool IsOk, string? ErrorMessage)> ExecuteSniProxyAsync(string targetHost, IPAddress[] ips, string? sni, string[]? expectedHosts, HttpRequestStart request, SslStream client)
+    private static async Task<(bool IsOk, string? ErrorMessage)> ExecuteSniProxyAsync(string targetHost, IPAddress[] ips, string? sni, string[]? expectedHosts, HttpRequestStart request, SslStream client, bool validateCertificate = false)
     {
         var isOk = true;
         string? errMessage = null;
@@ -1158,7 +1144,9 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
         }
         if (socket.Connected)
         {
-            await using SslStream ssl = new(new NetworkStream(socket), false, (_, _, _, _) => true, null);
+            await using SslStream ssl = validateCertificate
+                ? new SslStream(new NetworkStream(socket), false)
+                : new SslStream(new NetworkStream(socket), false, (_, _, _, _) => true, null);
             ssl.WriteTimeout = 30000;
             ssl.ReadTimeout = 30000;
             try
@@ -1401,9 +1389,6 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
 
     [GeneratedRegex(@"\?.*$", RegexOptions.Compiled)]
     private static partial Regex QueryStringRegex();
-
-    [GeneratedRegex(@"Range: (bytes=.+)")]
-    private static partial Regex RangeHeaderRegex();
 
     [GeneratedRegex(@"Range: bytes=(?<StartPosition>\d+)(-(?<EndPosition>\d+))?", RegexOptions.Compiled)]
     private static partial Regex RangeHeaderRegex2();
