@@ -27,6 +27,8 @@ fg.microsoft.map.fastly.net		# Fastly
 ```
 或者参考 https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867 通过Dnsmasq（DHCP/DNS）做SRV转发
 
+另外把 assets1 assets2 拆分，避免 assets1 域名抽风时全部不能连接。
+
 ## 方法一：Lighttpd 
 B站视频教程：https://www.bilibili.com/video/BV1wP4y1G7zf
 
@@ -61,18 +63,26 @@ server.modules = (
 )
 
 # 2. 核心下载与静态资源域名重定向到 assets1
-$HTTP["host"] =~ "^(assets1|assets2|d1|d2|xvcf1|xvcf2)\.xboxlive\.com$" {
+$HTTP["host"] =~ "^(assets1|d1|xvcf1)\.xboxlive\.com$" {
     url.redirect = ( "(.*)" => "http://assets1.xboxlive.cn$1" )
 }
 
+$HTTP["host"] =~ "^(assets2|d2|xvcf2)\.xboxlive\.com$" {
+    url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
+}
+
 # 3. dlassets 系列域名重定向到 dlassets
-$HTTP["host"] =~ "^(dlassets|dlassets2)\.xboxlive\.com$" {
+$HTTP["host"] == "dlassets.xboxlive.com" {
     url.redirect = ( "(.*)" => "http://dlassets.xboxlive.cn$1" )
+}
+
+$HTTP["host"] == "dlassets2.xboxlive.com" {
+    url.redirect = ( "(.*)" => "http://dlassets2.xboxlive.cn$1" )
 }
 
 # 4. 其他相关微软 CDN / SRV 转发域名重定向到 assets1
 $HTTP["host"] =~ "^(5\.xb\.delivery\.microsoft\.com|assets1\.xboxlive\.com\.edgesuite\.net|cl-glcb907925\.gcdn\.co|fg\.microsoft\.map\.fastly\.net)$" {
-    url.redirect = ( "(.*)" => "http://assets1.xboxlive.cn$1" )
+    url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
 }
 
 # 5. 兜底转发：其他所有访问统一转发到本地 8080 端口（管理页面或代理后端）
@@ -155,30 +165,50 @@ vi /etc/nginx/conf.d/xbox.conf
 按 i 进入编辑模式，然后复制下面代码，Shift+Inset 粘贴，按ESC键 跳到命令模式，然后输入 :wq 保存文件并退出vi
 ```bash
 server_names_hash_bucket_size 64;
+
 server {
     listen 80;
-
     server_name
         assets1.xboxlive.com
-        assets2.xboxlive.com
         d1.xboxlive.com
+        xvcf1.xboxlive.com;
+
+    return 302 http://assets1.xboxlive.cn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name
+        assets2.xboxlive.com
         d2.xboxlive.com
-        xvcf1.xboxlive.com
-        xvcf2.xboxlive.com
-        dlassets.xboxlive.com
-        dlassets2.xboxlive.com
+        xvcf2.xboxlive.com;
+
+    return 302 http://assets2.xboxlive.cn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name dlassets.xboxlive.com;
+
+    return 302 http://dlassets.xboxlive.cn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name dlassets2.xboxlive.com;
+
+    return 302 http://dlassets2.xboxlive.cn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name
         5.xb.delivery.microsoft.com
         assets1.xboxlive.com.edgesuite.net
         cl-glcb907925.gcdn.co
         fg.microsoft.map.fastly.net;
 
-    # dlassets 两个域名重定向到对应的国内域名
-    if ($host ~* "^dlassets2?\.xboxlive\.com$") {
-        return 302 http://dlassets.xboxlive.cn$request_uri;
-    }
-
-    # 其他列出的域名统一重定向
-    return 302 http://assets1.xboxlive.cn$request_uri;
+    return 302 http://assets2.xboxlive.cn$request_uri;
 }
 ```
 ![图2.4](images/OpenWrp/Op2.4.png)
