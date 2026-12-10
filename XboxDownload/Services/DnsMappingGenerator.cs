@@ -99,7 +99,6 @@ public static class DnsMappingGenerator
                 "downloader.battle.net",
                 "blzddist1-a.akamaihd.net",
                 "level3.blizzard.com",
-                //"level3.ssl.blizzard.com"
             ],
             [
                 "us.cdn.blizzard.com",

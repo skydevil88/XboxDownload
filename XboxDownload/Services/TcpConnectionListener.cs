@@ -7,6 +7,7 @@ using System.Formats.Asn1;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -527,7 +528,6 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
                                 case "eu.cdn.blizzard.com":
                                 case "kr.cdn.blizzard.com":
                                 case "blizzard.gcdn.cloudn.co.kr":
-                                case "level3.blizzard.com":
                                     redirect = true;
                                     newHost = "blzddist1-a.akamaihd.net";
                                     break;
@@ -673,6 +673,7 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
                         var headers = request.Headers;
                         var result = HttpRequestMethodAndPathRegex().Match(headers);
                         if (!result.Success) break;
+                        var method = result.Groups["method"].Value;
                         var filePath = BaseUrlRegex().Replace(result.Groups["path"].Value.Trim(), "");
                         result = HostHeaderRegex().Match(headers);
                         if (!result.Success) break;
@@ -689,17 +690,29 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
                             var url = $"https://{host}{filePath}";
                             switch (host)
                             {
+                                // Some Akamai optimized IPs have certificate issues; relay locally over SSL and bypass validation.
                                 case "level3.ssl.blizzard.com":
-                                    if (IPAddress.TryParse(App.Settings.BattleIp, out var address))
+                                    if (IPAddress.TryParse(serviceViewModel.BattleIp, out var address))
                                     {
-                                        var proxyResult = await ExecuteSniProxyAsync(
-                                            host,
-                                            [address],
-                                            host,
-                                            null,
-                                            request,
-                                            ssl);
-                                        fileFound = proxyResult.IsOk;
+                                        var httpHeaders = new Dictionary<string, string> { { "Host", host } };
+                                        result = RangeHeaderRegex().Match(headers);
+                                        if (result.Success)
+                                            httpHeaders.Add("Range", result.Groups["range"].Value);
+
+                                        using var response = await HttpClientHelper.SendRequestAsync(
+                                            url,
+                                            method: method,
+                                            headers: httpHeaders,
+                                            name: HttpClientNames.Default,
+                                            directIp: address,
+                                            ignoreCertificateValidation: true);
+                                        if (response != null)
+                                        {
+                                            fileFound = true;
+                                            await RelayHttpResponseAsync(response, ssl, method);
+                                            if (serviceViewModel.IsLogging)
+                                                serviceViewModel.AddLog("Proxy", url, ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString());
+                                        }
                                     }
                                     break;
                                 default:
@@ -1034,6 +1047,52 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
     }
 
     private static void WriteBytes(IResponseWriter writer, byte[] bytes) => writer.Write(bytes, bytes.Length);
+
+    private static async Task RelayHttpResponseAsync(HttpResponseMessage response, Stream client, string method)
+    {
+        var headers = new StringBuilder($"HTTP/1.1 {(int)response.StatusCode} {response.ReasonPhrase}\r\n");
+        var hasBody = method != "HEAD" && response.StatusCode is not HttpStatusCode.NoContent and not HttpStatusCode.NotModified;
+        var useChunkedEncoding = hasBody && response.Content.Headers.ContentLength == null;
+        foreach (var header in response.Headers.Concat(response.Content.Headers))
+        {
+            if (header.Key.Equals("Connection", StringComparison.OrdinalIgnoreCase) ||
+                header.Key.Equals("Keep-Alive", StringComparison.OrdinalIgnoreCase) ||
+                header.Key.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase))
+                continue;
+            headers.Append(header.Key).Append(": ").Append(string.Join(", ", header.Value)).Append("\r\n");
+        }
+        if (useChunkedEncoding)
+            headers.Append("Transfer-Encoding: chunked\r\n");
+        headers.Append("\r\n");
+
+        await client.WriteAsync(Encoding.ASCII.GetBytes(headers.ToString()));
+        if (!hasBody)
+        {
+            await client.FlushAsync();
+            return;
+        }
+        await using var upstream = await response.Content.ReadAsStreamAsync();
+        var buffer = ArrayPool<byte>.Shared.Rent(RelayBufferSize);
+        try
+        {
+            int length;
+            while ((length = await upstream.ReadAsync(buffer)) > 0)
+            {
+                if (useChunkedEncoding)
+                    await client.WriteAsync(Encoding.ASCII.GetBytes($"{length:X}\r\n"));
+                await client.WriteAsync(buffer.AsMemory(0, length));
+                if (useChunkedEncoding)
+                    await client.WriteAsync(Encoding.ASCII.GetBytes("\r\n"));
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
+        if (useChunkedEncoding)
+            await client.WriteAsync(Encoding.ASCII.GetBytes("0\r\n\r\n"));
+        await client.FlushAsync();
+    }
 
     private static void WriteRedirect(IResponseWriter writer, string url)
     {
@@ -1392,6 +1451,9 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
 
     [GeneratedRegex(@"Range: bytes=(?<StartPosition>\d+)(-(?<EndPosition>\d+))?", RegexOptions.Compiled)]
     private static partial Regex RangeHeaderRegex2();
+
+    [GeneratedRegex(@"^Range:\s*(?<range>[^\r\n]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    private static partial Regex RangeHeaderRegex();
 
     [GeneratedRegex(@"/(?<ContentId>\w{8}-\w{4}-\w{4}-\w{4}-\w{12})/(?<Version>\d+\.\d+\.\d+\.\d+)\.\w{8}-\w{4}-\w{4}-\w{4}-\w{12}", RegexOptions.Compiled)]
     private static partial Regex ContentIdVersionRegex();
