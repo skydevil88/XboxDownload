@@ -758,25 +758,25 @@ public class DnsConnectionListener(ServiceViewModel serviceViewModel)
                                             break;
                                         }
                                     case QueryType.SRV:
-                                    {
-                                        if (queryName is
-                                                "assets-srvs.xboxlive.com" or
-                                                "assets-srvs-net.trafficmanager.net" or
-                                                "assets-srvs-apac.delivery.microsoft.com" or
-                                                "assets-srvs-na.delivery.microsoft.com")
                                         {
-                                            dns.SetResponseRecords(EmptyIpRecords);
-                                            socket.SendTo(dns.ToBytes(), client);
+                                            if (queryName is
+                                                    "assets-srvs.xboxlive.com" or
+                                                    "assets-srvs-net.trafficmanager.net" or
+                                                    "assets-srvs-apac.delivery.microsoft.com" or
+                                                    "assets-srvs-na.delivery.microsoft.com")
+                                            {
+                                                dns.SetResponseRecords(EmptyIpRecords);
+                                                socket.SendTo(dns.ToBytes(), client);
+
+                                                if (serviceViewModel.IsLogging)
+                                                    serviceViewModel.AddLog(DnsSrvQuery, $"{queryName} -> Blocked", ((IPEndPoint)client).Address.ToString());
+                                                return;
+                                            }
 
                                             if (serviceViewModel.IsLogging)
-                                                serviceViewModel.AddLog(DnsSrvQuery, $"{queryName} -> Blocked", ((IPEndPoint)client).Address.ToString());
-                                            return;
+                                                serviceViewModel.AddLog(DnsSrvQuery, queryName, ((IPEndPoint)client).Address.ToString());
+                                            break;
                                         }
-
-                                        if (serviceViewModel.IsLogging)
-                                            serviceViewModel.AddLog(DnsSrvQuery, queryName, ((IPEndPoint)client).Address.ToString());
-                                        break;
-                                    }
                                 }
                             }
                         }

@@ -623,8 +623,7 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
 
         if (ipAddresses?.Count > 0)
         {
-            var headers = new Dictionary<string, string>() { { "Host", tagHost } };
-            using var response = await HttpClientHelper.SendRequestAsync($"http://{ipAddresses[0]}{tmpPath}", method: "HEAD", headers: headers);
+            using var response = await HttpClientHelper.SendRequestAsync($"http://{tagHost}{tmpPath}", method: "HEAD", directIp: ipAddresses[0]);
             if (response is { IsSuccessStatusCode: true })
             {
                 if (response.Content.Headers.TryGetValues("Content-Length", out var values))
