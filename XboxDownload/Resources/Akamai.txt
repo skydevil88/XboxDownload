@@ -1,8 +1,7 @@
 ﻿##################### Microsoft ######################
 download.xbox.com   # Xbox 360 console game DL domain
 catalog.gamepass.com
-s7mbrstream.scene7.com  # Game trailers
-*.ak.tiles.virtualearth.net # Microsoft Flight Simulator virtual earth data
+cdn.trailers.xboxservices.com # Game trailers
 *.tlu.dl.delivery.mp.microsoft.com
 
 ###################### Nintendo #####################
