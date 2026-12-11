@@ -25,7 +25,7 @@ assets1.xboxlive.com.edgesuite.net	# Akamai
 cl-glcb907925.gcdn.co			# G-Core
 fg.microsoft.map.fastly.net		# Fastly
 ```
-或者参考 https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867 通过Dnsmasq（DHCP/DNS）做SRV转发
+或者参考 https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867 通过Dnsmasq（DHCP/DNS）做SRV转发，目标直接填写 assets2.xboxlive.cn
 
 另外把 assets1、assets2 拆分，避免 assets1 域名抽风时全部不能连接。
 
