@@ -57,12 +57,12 @@ vi /etc/lighttpd/lighttpd.conf
 按 i 进入编辑模式，然后复制下面代码，Shift+Inset 粘贴，按ESC键 跳到命令模式，然后输入 :wq 保存文件并退出vi
 ```bash
 # 1. 统一加载需要的模块
-server.modules = (
+server.modules += (
     "mod_redirect",
     "mod_proxy"
 )
 
-# 2. 核心下载与静态资源域名重定向到 assets1
+# 2. 核心下载域名重定向到 assets1
 $HTTP["host"] =~ "^(assets1|d1|xvcf1)\.xboxlive\.com$" {
     url.redirect = ( "(.*)" => "http://assets1.xboxlive.cn$1" )
 }
