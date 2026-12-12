@@ -177,7 +177,8 @@ public class HttpClientHelper
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             request.Options.Set(TargetIpOption, ip);
             request.Headers.Range = new RangeHeaderValue(rangeFrom, rangeTo);
-            request.Headers.UserAgent.ParseAdd(string.IsNullOrEmpty(userAgent) ? nameof(XboxDownload) : userAgent);
+            if (!string.IsNullOrEmpty(userAgent))
+                request.Headers.UserAgent.ParseAdd(userAgent);
 
             var sw = Stopwatch.StartNew();
             var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
