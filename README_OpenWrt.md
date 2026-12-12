@@ -62,7 +62,7 @@ server.modules += (
     "mod_proxy"
 )
 
-# 2. 核心下载域名重定向到 assets1
+# 2. 核心下载域名重定向到 assets
 $HTTP["host"] =~ "^(assets1|d1|xvcf1)\.xboxlive\.com$" {
     url.redirect = ( "(.*)" => "http://assets1.xboxlive.cn$1" )
 }
