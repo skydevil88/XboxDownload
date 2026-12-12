@@ -41,7 +41,7 @@ list listen_http '[::]:80' --> list listen_http '[::]:8080'
 #按ESC键 跳到命令模式，然后输入 :wq 保存文件并退出vi, 重启uhttpd
 /etc/init.d/uhttpd restart
 ```
-![图1](images/OpenWrp/Op1.png)
+![图1](images/OpenWrt/Op1.png)
 
 2.安装 lighttpd
 ```bash
@@ -96,7 +96,7 @@ proxy.server = (
 )
 ```
 
-![图2](images/OpenWrp/Op2.png)
+![图2](images/OpenWrt/Op2.png)
 
 启动lighttpd服务以及设置其开机自启
 ```bash
@@ -138,7 +138,7 @@ dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
 tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
 
-![图2](images/OpenWrp/Op3.png)
+![图2](images/OpenWrt/Op3.png)
 ![图3](images/SpeedTest.png)
 
 
@@ -152,11 +152,11 @@ tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 注：部分使用了Nginx替换Uhttpd固件可以省略步骤 1、2 
 1. 修改uhttpd端口, 这次用管理页面直接修改(系统->Web管理)，端口改为8080保存重启。
 没有此页面可以参考上面Lighttpd修改uhttpd端口
-![图2.1](images/OpenWrp/Op2.1.png)
+![图2.1](images/OpenWrt/Op2.1.png)
 
 2. 重启后选择 系统->软件包，刷新列表，过滤器中输入 nginx 查找，找到后安装 nginx。
-![图2.2](images/OpenWrp/Op2.2.png)
-![图2.3](images/OpenWrp/Op2.3.png)
+![图2.2](images/OpenWrt/Op2.2.png)
+![图2.3](images/OpenWrt/Op2.3.png)
 
 3. SSH连进路由器
 ```bash
@@ -211,7 +211,7 @@ server {
     return 302 http://assets2.xboxlive.cn$request_uri;
 }
 ```
-![图2.4](images/OpenWrp/Op2.4.png)
+![图2.4](images/OpenWrt/Op2.4.png)
 
 启动 nginx 服务以及设置其开机自启。
 ```bash
@@ -220,7 +220,7 @@ server {
 #重启nginx
 /etc/init.d/nginx restart
 ```
-![图2.5](images/OpenWrp/Op2.5.png)
+![图2.5](images/OpenWrt/Op2.5.png)
 
 4.打开OpenWrt管理页(http://192.168.1.1:8080) 网络-》主机名 ，添加 主机名：
 ```bash
@@ -254,7 +254,7 @@ dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
 tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
 
-![图2](images/OpenWrp/Op3.png)
+![图2](images/OpenWrt/Op3.png)
 ![图3](images/SpeedTest.png)
 
 
@@ -265,11 +265,20 @@ tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 Caddyfile:
 
 ```
-http://assets1.xboxlive.com, http://assets1.xboxlive.com, http://d1.xboxlive.com, http://d2.xboxlive.com, http://xvcf1.xboxlive.com, http://xvcf2.xboxlive.com http://5.xb.delivery.microsoft.com, http://assets1.xboxlive.com.edgesuite.net, http://cl-glcb907925.gcdn.co, http://fg.microsoft.map.fastly.net {
+http://assets1.xboxlive.com, http://d1.xboxlive.com, http://xvcf1.xboxlive.com {
         redir http://assets1.xboxlive.cn{uri}
 }
-http://dlassets.xboxlive.com, http://dlassets2.xboxlive.com {
+http://assets2.xboxlive.com, http://d2.xboxlive.com, http://xvcf2.xboxlive.com {
+        redir http://assets2.xboxlive.cn{uri}
+}
+http://dlassets.xboxlive.com {
         redir http://dlassets.xboxlive.cn{uri}
+}
+http://dlassets2.xboxlive.com {
+        redir http://dlassets2.xboxlive.cn{uri}
+}
+http://5.xb.delivery.microsoft.com, http://assets1.xboxlive.com.edgesuite.net, http://cl-glcb907925.gcdn.co, http://fg.microsoft.map.fastly.net {
+        redir http://assets2.xboxlive.cn{uri}
 }
 ```
 
