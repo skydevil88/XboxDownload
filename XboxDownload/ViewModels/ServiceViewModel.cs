@@ -682,8 +682,6 @@ public partial class ServiceViewModel : ObservableObject
 
     public void AddLog(string method, string content, string ip)
     {
-        if (!IsLogging) return;
-
         var item = new ServiceModels(method, content, ip);
         Dispatcher.UIThread.Post(() =>
         {
