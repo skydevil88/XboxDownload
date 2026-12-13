@@ -534,14 +534,12 @@ public partial class ServiceViewModel : ObservableObject
                     DnsConnectionListener.ApplyAkamaiIpOverride(bestIp.Ip);
                     await DnsConnectionListener.LoadHostAndAkamaiMapAsync(bestIp.Ip);
                     await HostsHelper.ApplySystemHostsAsync(true);
-                    if (IsLogging)
-                        AddLog(ResourceHelper.GetString("Service.Service.NoticeTitle"), $"{ResourceHelper.GetString("Service.Service.FastestAkamaiIp")} -> {bestIp.Ip} ({bestIp.Location})", "System");
+                    AddLog(ResourceHelper.GetString("Service.Service.NoticeTitle"), $"{ResourceHelper.GetString("Service.Service.FastestAkamaiIp")} -> {bestIp.Ip} ({bestIp.Location})", "System");
                 }
                 else
                 {
                     IsFastestAkamaiIp = false;
-                    if (IsLogging)
-                        AddLog(ResourceHelper.GetString("Service.Service.NoticeTitle"), $"{ResourceHelper.GetString("Service.Service.FastestAkamaiIp")} {ResourceHelper.GetString("Service.Service.FastestAkamaiIpNetworkFailed")}", "System");
+                    AddLog(ResourceHelper.GetString("Service.Service.NoticeTitle"), $"{ResourceHelper.GetString("Service.Service.FastestAkamaiIp")} {ResourceHelper.GetString("Service.Service.FastestAkamaiIpNetworkFailed")}", "System");
                 }
             }
         }
