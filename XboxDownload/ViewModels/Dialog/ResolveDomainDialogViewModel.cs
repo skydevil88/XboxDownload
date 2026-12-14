@@ -163,11 +163,9 @@ public partial class ResolveDomainDialogViewModel : ObservableObject
         foreach (var selected in ResolveHostMappings.Where(o => o.IsSelect))
         {
             selected.ResolvedIp = selected.Location = null;
-            selected.Delay = null;
         }
 
-        // Dictionary for caching delay test tasks
-        var delayTestCache = new ConcurrentDictionary<IPAddress, Task<(long? delay, string? location)>>();
+        var locationTaskCache = new ConcurrentDictionary<IPAddress, Task<string?>>();
 
         var tasks = ResolveHostMappings
             .Where(o => o.IsSelect)
@@ -212,13 +210,7 @@ public partial class ResolveDomainDialogViewModel : ObservableObject
 
                     selected.ResolvedIp = ip.ToString();
 
-                    // Get or create a delay test task
-                    var delayTask = delayTestCache.GetOrAdd(ip, _ => HttpLatencyTestWithLocationAsync(new Uri("https://" + HostnameToResolve), ip));
-
-                    // Wait for the result
-                    var (delay, location) = await delayTask;
-                    selected.Delay = delay ?? -1;
-                    selected.Location = location;
+                    selected.Location = await locationTaskCache.GetOrAdd(ip, GetIpLocationAsync);
                 }
             });
 
@@ -227,11 +219,8 @@ public partial class ResolveDomainDialogViewModel : ObservableObject
 
     private static readonly ConcurrentDictionary<string, string?> IpLocationCache = new();
 
-    private static async Task<(long? latency, string? location)> HttpLatencyTestWithLocationAsync(Uri uri, IPAddress ip)
+    private static async Task<string?> GetIpLocationAsync(IPAddress ip)
     {
-        var (response, latency) = await HttpClientHelper.MeasureHttpLatencyAsync(uri, ip, TimeSpan.FromSeconds(10));
-        response?.Dispose();
-
         var normalizedBytes = ip.GetAddressBytes();
         if (ip.AddressFamily == AddressFamily.InterNetwork)
         {
@@ -248,7 +237,7 @@ public partial class ResolveDomainDialogViewModel : ObservableObject
 
         var isSimplifiedChineseUser = App.IsSimplifiedChinese;
         var key = normalizedIp + "|" + isSimplifiedChineseUser;
-        if (IpLocationCache.TryGetValue(key, out var cachedLocation)) return (latency, cachedLocation);
+        if (IpLocationCache.TryGetValue(key, out var cachedLocation)) return cachedLocation;
 
         cachedLocation = await IpGeoHelper.GetIpLocationFromMultipleApisAsync(normalizedIp.ToString(), isSimplifiedChineseUser);
         if (!string.IsNullOrEmpty(cachedLocation))
@@ -256,7 +245,7 @@ public partial class ResolveDomainDialogViewModel : ObservableObject
             IpLocationCache[key] = cachedLocation;
         }
 
-        return (latency, cachedLocation);
+        return cachedLocation;
     }
 }
 
@@ -271,9 +260,6 @@ public partial class ResolveHostMappingEntry(bool isSelect, string id, string na
 
     [ObservableProperty]
     public partial string? ResolvedIp { get; set; }
-
-    [ObservableProperty]
-    public partial long? Delay { get; set; }
 
     [ObservableProperty]
     public partial string? Location { get; set; }

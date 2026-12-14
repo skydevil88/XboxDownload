@@ -349,7 +349,6 @@
     <x:String x:Key="Host.ResolveDomain.SelectAll">全選</x:String>
     <x:String x:Key="Host.ResolveDomain.InvertSelection">反選</x:String>
     <x:String x:Key="Host.ResolveDomain.IpAddress2">IP 位址 (雙擊選擇)</x:String>
-    <x:String x:Key="Host.ResolveDomain.Delay">延時</x:String>
     <x:String x:Key="Host.ResolveDomain.Location">位置</x:String>
     <x:String x:Key="Host.ResolveDomain.Proxy">代理</x:String>
     <x:String x:Key="Host.ResolveDomain.Resolve">解釋</x:String>

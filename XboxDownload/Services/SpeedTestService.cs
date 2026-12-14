@@ -53,7 +53,7 @@ public static class SpeedTestService
         var tasks = items.Select(async ipItem =>
         {
             long totalBytes = 0;
-            var (response, _) = await HttpClientHelper.MeasureHttpLatencyAsync(
+            var response = await HttpClientHelper.SendRangeRequestAsync(
                 selectedTestUri,
                 IPAddress.Parse(ipItem.Ip),
                 timeout,
@@ -223,7 +223,7 @@ public static class SpeedTestService
 
         var stopwatch = Stopwatch.StartNew();
 
-        var (response, _) = await HttpClientHelper.MeasureHttpLatencyAsync(
+        var response = await HttpClientHelper.SendRangeRequestAsync(
                 uri,
                 IPAddress.Parse(item.Ip),
                 timeout,

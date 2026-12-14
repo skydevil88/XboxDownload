@@ -349,7 +349,6 @@
     <x:String x:Key="Host.ResolveDomain.SelectAll">Select All</x:String>
     <x:String x:Key="Host.ResolveDomain.InvertSelection">Invert Sel.</x:String>
     <x:String x:Key="Host.ResolveDomain.IpAddress2">IP Address (Double-click to select)</x:String>
-    <x:String x:Key="Host.ResolveDomain.Delay">Delay</x:String>
     <x:String x:Key="Host.ResolveDomain.Location">Location</x:String>
     <x:String x:Key="Host.ResolveDomain.Proxy">Proxy</x:String>
     <x:String x:Key="Host.ResolveDomain.Resolve">Resolve</x:String>

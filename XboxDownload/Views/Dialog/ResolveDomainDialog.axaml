@@ -71,15 +71,6 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn MinWidth="80" Header="{DynamicResource Host.ResolveDomain.Delay}">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate x:DataType="dialog:ResolveHostMappingEntry">
-                                        <TextBlock Text="{Binding Delay}" TextAlignment="Right"
-                                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-
                             <DataGridTemplateColumn MinWidth="230" Width="*" Header="{DynamicResource Host.ResolveDomain.Location}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="dialog:ResolveHostMappingEntry">

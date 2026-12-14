@@ -164,7 +164,7 @@ public class HttpClientHelper
         return null;
     }
 
-    public static async Task<(HttpResponseMessage? Response, long Latency)> MeasureHttpLatencyAsync(Uri uri, IPAddress ip, TimeSpan timeout, long rangeFrom = 0, long rangeTo = 0, string? userAgent = null, CancellationToken token = default)
+    public static async Task<HttpResponseMessage?> SendRangeRequestAsync(Uri uri, IPAddress ip, TimeSpan timeout, long rangeFrom = 0, long rangeTo = 0, string? userAgent = null, CancellationToken token = default)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
         cts.CancelAfter(timeout);
@@ -172,7 +172,7 @@ public class HttpClientHelper
         try
         {
             var client = HttpClientFactory?.CreateClient(HttpClientNames.SpeedTest);
-            if (client == null) return (null, -1);
+            if (client == null) return null;
 
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             request.Options.Set(TargetIpOption, ip);
@@ -180,15 +180,11 @@ public class HttpClientHelper
             if (!string.IsNullOrEmpty(userAgent))
                 request.Headers.UserAgent.ParseAdd(userAgent);
 
-            var sw = Stopwatch.StartNew();
-            var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
-            sw.Stop();
-
-            return (response, sw.ElapsedMilliseconds);
+            return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
         }
         catch
         {
-            return (null, -1);
+            return null;
         }
     }
 
