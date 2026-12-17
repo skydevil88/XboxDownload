@@ -1,91 +1,190 @@
-# 相关项目
-- **[kamingchan/XboxDownloadOpenWrt](https://github.com/kamingchan/XboxDownloadOpenWrt)**：OpenWrt 路由器 Xbox 下载加速插件
-- **[VictorTran1023/openwrt-xbox-fullspeed-kit](https://github.com/VictorTran1023/openwrt-xbox-fullspeed-kit)**：OpenWrt 透明代理环境下的 Xbox 满速下载与分流套件
-- **[Zachery-Liu/luci-app-xboxdownload-openwrt](https://github.com/Zachery-Liu/luci-app-xboxdownload-openwrt)**：OpenWrt 的 Xbox 下载加速 LuCI 插件
+# OpenWrt 安装 Lighttpd、Nginx，使用 URL 重写跳转国内 CDN 服务器加速下载
+提速原理请参考 PC [Xbox下载助手](https://github.com/skydevil88/XboxDownload "Xbox下载助手")，同时支持PC微软商店加速。
+支持 Docker 路由器(小米、TP-LINK 等部分型号)、NAS 也可以通过 Docker 使用 macvlan 创建独立 ip 安装 Nginx 实现跳转国内下载。
 
+以下教程里面的 192.168.1.1 替换为您的 Openwrt 路由器的 ip 地址
 
-# OpenWrt 安装 Lighttpd、Nginx、Caddy，使用URL重写跳转国内CDN服务器加速下载
-提速原理请参考PC [Xbox下载助手](https://github.com/skydevil88/XboxDownload "Xbox下载助手")，同时支持PC微软商店加速。
-支持Docker路由器(小米、TP-LINK等部分型号)、NAS也可以通过Docker使用macvlan创建独立ip安装Nginx实现跳转国内下载。
+# 前期准备
+**1. Xbox 使用此方法时，需要关闭路由器的 IPv6 功能，以防 Xbox 优先使用外部 IPv6 DNS，绕过本地 IPv4 DNS 设置。**
+如果有其它设备需要用到 IPv6，也可以通过以下设置，仅屏蔽 Xbox 的 IPv6。
 
-Xbox使用此方法需要关闭路由器IPv6功能，如果有其它设备需要用到IPv6，可以在 网络->防火墙->自定义规则 中添加以下规则屏蔽掉Xbox的IPv6。（AA:BB:CC:DD:EE:FF 替换成 Xbox Mac 地址）
+<details>
+<summary>nftables 规则（OpenWrt 22.03 及更新版本）</summary>
 
-```bash
-ip6tables -I INPUT -p udp -m mac --mac-source AA:BB:CC:DD:EE:FF --dport 547 -j DROP
+```sh
+# 创建规则目录
+mkdir -p /usr/share/nftables.d/chain-pre/input
+
+# 写入 IPv6 拦截规则
+# 多台 Xbox 或 PC：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
+cat > /usr/share/nftables.d/chain-pre/input/30-block-xbox-icmpv6.nft <<'EOF'
+ether saddr AA:BB:CC:DD:EE:FF meta l4proto ipv6-icmp drop
+EOF
+
+# 重启防火墙使规则生效
+/etc/init.d/firewall restart
+```
+</details>
+
+<details>
+<summary>ip6tables 规则（OpenWrt 21.02 及更早版本）</summary>
+
+在 LuCI 中进入「网络 → 防火墙 → 自定义规则」，添加以下规则
+
+```sh
+# 写入 IPv6 拦截规则
+# 多台 Xbox 或 PC：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
 ip6tables -I INPUT -p icmpv6 -m mac --mac-source AA:BB:CC:DD:EE:FF -j DROP
 ```
+</details>
 
-以下教程里面的 192.168.1.1 替换为您的Openwrt路由器的ip地址
+![Disable IPv6](images/OpenWrt/ipv6.png)
 
-# 2026-11-11 更新 SRV转发
-```bash
-增加以下四个重定向域名
-5.xb.delivery.microsoft.com		# 谷歌云
-assets1.xboxlive.com.edgesuite.net	# Akamai
-cl-glcb907925.gcdn.co			# G-Core
-fg.microsoft.map.fastly.net		# Fastly
+**2. 禁止 Xbox 使用 DNS SRV 获取备用 CDN 绕过规则。**(可选，后面有兜底跳转国内 CDN)
+
+Xbox 下载过程中会额外查询 assets-srvs-net.trafficmanager.net ，通过 DNS SRV 记录获取备用 CDN 导致加速规则失效。
+
+在 LuCI 中进入「网络 → DNS → DNS 记录 → SRV」，SRV 域名填入 assets-srvs-net.trafficmanager.net， 目标 assets2.xboxlive.cn，端口 80 https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867
+
+<details>
+<summary>检查效果</summary>
+
+```sh
+# PowerShell (Windows)
+Resolve-DnsName -Name "assets-srvs-net.trafficmanager.net" -Type SRV
+
+# Bash (Linux/macOS)
+dig SRV assets-srvs-net.trafficmanager.net
 ```
-或者参考 https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867 通过Dnsmasq（DHCP/DNS）做SRV转发，目标直接填写 assets2.xboxlive.cn
 
-另外把 assets1、assets2 拆分，避免 assets1 域名抽风时全部不能连接。
+</details>
 
-## 方法一：Lighttpd 
-B站视频教程：https://www.bilibili.com/video/BV1wP4y1G7zf
+![DNS SRV](images/OpenWrt/srv.png)
 
-1. 修改uhttpd端口（修改后进入OpenWrt管理页面要用 192.168.1.1:8080，修改端口目的是要让出80端口给Lighttpd或者Nginx使用）
-```bash
+
+**3. 添加下载域名映射。**
+
+在 LuCI 中进入「网络 → DNS → DNS 记录 → 主机名映射」
+```
+# 需要跳转国内 CDN 域名
+assets1.xboxlive.com			192.168.1.1
+assets2.xboxlive.com			192.168.1.1
+d1.xboxlive.com				192.168.1.1
+d2.xboxlive.com				192.168.1.1
+xvcf1.xboxlive.com			192.168.1.1
+xvcf2.xboxlive.com			192.168.1.1
+dlassets.xboxlive.com			192.168.1.1
+dlassets2.xboxlive.com			192.168.1.1
+
+# SRV 调度域名，2026-11 新增
+5.xb.delivery.microsoft.com		192.168.1.1
+assets1.xboxlive.com.edgesuite.net	192.168.1.1
+cl-glcb907925.gcdn.co			192.168.1.1
+fg.microsoft.map.fastly.net		192.168.1.1
+
+# 以下三组可以不加，不加使用 DNS 自动解释，系统只负责跳转国内 CDN
+# xxx.xxx.xxx.xxx 可以使用 Xbox 下载助手测速找出最快 IP，分三组 IP，目前国内 IP 大部分不通用，需要分别测速(Akamai IP 可以通用)
+# 第一组，主下载域名（PC主机共用）
+assets1.xboxlive.cn			xxx.xxx.xxx.xxx
+assets2.xboxlive.cn			xxx.xxx.xxx.xxx
+d1.xboxlive.cn				xxx.xxx.xxx.xxx
+d2.xboxlive.cn				xxx.xxx.xxx.xxx
+
+# 第二组，XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
+dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
+dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
+
+# 第三组，应用和部分PC游戏使用此域名下载
+dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
+tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
+```
+![主机名映射](images/OpenWrt/hostnames.png)
+
+**4. 修改 Uhttpd 端口，部分使用了 Nginx 替换 Uhttpd 固件可以省略步骤。**（修改后进入 OpenWrt 管理页面要用 192.168.1.1:8080，修改端口目的是要让出 80 端口给 Lighttpd 或者 Nginx 使用）
+```sh
+# uhttpd 监听端口 80 改为 8080，443 改为 8443
+# list listen_http '0.0.0.0:80' --> list listen_http '0.0.0.0:8080'
+# list listen_http '[::]:80' --> list listen_http '[::]:8080'
+# list listen_https '0.0.0.0:443' --> list listen_https '0.0.0.0:8443'
+# list listen_https '[::]:443' --> list listen_https '[::]:8443'
+
 vi /etc/config/uhttpd
-#按 i 进入编辑模式，把监听端口 80 改为 8080
-list listen_http '0.0.0.0:80' --> list listen_http '0.0.0.0:8080
-list listen_http '[::]:80' --> list listen_http '[::]:8080'
-#按ESC键 跳到命令模式，然后输入 :wq 保存文件并退出vi, 重启uhttpd
+```
+```sh
+# 重启 uhttpd
 /etc/init.d/uhttpd restart
 ```
-![图1](images/OpenWrt/Op1.png)
+![修改 uhttpd 端口](images/OpenWrt/uhttpd.png)
 
-2.安装 lighttpd
-```bash
+
+
+# 开始安装 http 服务器 （只需要安装其中一个）
+<details>
+<summary style="font-size: 1.5em; font-weight: bold;">方法一：Lighttpd</summary>
+
+B站视频教程：https://www.bilibili.com/video/BV1wP4y1G7zf
+
+**1.安装 lighttpd**
+<details open>
+<summary>OpenWrt 25.12 及更新（apk）</summary>
+
+```sh
+apk update
+apk add lighttpd lighttpd-mod-redirect lighttpd-mod-proxy
+```
+
+</details>
+
+<details>
+<summary>OpenWrt 24.10 及更早（opkg）</summary>
+
+```sh
 opkg update
 opkg install lighttpd lighttpd-mod-redirect lighttpd-mod-proxy
 ```
+</details>
 
-3.配置 lighttpd
-```bash
-vi /etc/lighttpd/lighttpd.conf
+**2.配置 lighttpd**
+```sh
+vi /etc/lighttpd/conf.d/1-xbox.conf
 ```
 
-按 i 进入编辑模式，然后复制下面代码，Shift+Inset 粘贴，按ESC键 跳到命令模式，然后输入 :wq 保存文件并退出vi
-```bash
-# 1. 统一加载需要的模块
+```sh
+# 1. Load the required modules
 server.modules += (
     "mod_redirect",
     "mod_proxy"
 )
 
-# 2. 核心下载域名重定向到 assets
+# 2. Redirect core download domains to assets
 $HTTP["host"] =~ "^(assets1|d1|xvcf1)\.xboxlive\.com$" {
+    url.redirect-code = 302
     url.redirect = ( "(.*)" => "http://assets1.xboxlive.cn$1" )
 }
 
 $HTTP["host"] =~ "^(assets2|d2|xvcf2)\.xboxlive\.com$" {
+    url.redirect-code = 302
     url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
 }
 
-# 3. dlassets 系列域名重定向到 dlassets
+# 3. Redirect dlassets domains to their corresponding destinations
 $HTTP["host"] == "dlassets.xboxlive.com" {
+    url.redirect-code = 302
     url.redirect = ( "(.*)" => "http://dlassets.xboxlive.cn$1" )
 }
 
 $HTTP["host"] == "dlassets2.xboxlive.com" {
+    url.redirect-code = 302
     url.redirect = ( "(.*)" => "http://dlassets2.xboxlive.cn$1" )
 }
 
-# 4. 其他相关微软 CDN / SRV 转发域名重定向到 assets2
+# 4. Redirect other Microsoft CDN and SRV-related domains to assets2
 $HTTP["host"] =~ "^(5\.xb\.delivery\.microsoft\.com|assets1\.xboxlive\.com\.edgesuite\.net|cl-glcb907925\.gcdn\.co|fg\.microsoft\.map\.fastly\.net)$" {
+    url.redirect-code = 302
     url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
 }
 
-# 5. 兜底转发：其他所有访问统一转发到本地 8080 端口（管理页面或代理后端）
+# 5. Fallback proxy: Forward all other requests to the local port 8080
 proxy.server = (
     "" => (
         (
@@ -96,74 +195,45 @@ proxy.server = (
 )
 ```
 
-![图2](images/OpenWrt/Op2.png)
-
-启动lighttpd服务以及设置其开机自启
-```bash
-/etc/init.d/lighttpd start
-/etc/init.d/lighttpd enable
-#重启lighttpd
+```sh
+# 重启 lighttpd
 /etc/init.d/lighttpd restart
 ```
 
-4.打开OpenWrt管理页 网络-》主机名 ，添加 主机名：
-```bash
-xvcf1.xboxlive.com			192.168.1.1
-xvcf2.xboxlive.com			192.168.1.1
-assets1.xboxlive.com			192.168.1.1
-assets2.xboxlive.com			192.168.1.1
-d1.xboxlive.com				192.168.1.1
-d2.xboxlive.com				192.168.1.1
-dlassets.xboxlive.com			192.168.1.1
-dlassets2.xboxlive.com			192.168.1.1
-#2026-11-11 更新 SRV转发
-5.xb.delivery.microsoft.com		192.168.1.1
-assets1.xboxlive.com.edgesuite.net	192.168.1.1
-cl-glcb907925.gcdn.co			192.168.1.1
-fg.microsoft.map.fastly.net		192.168.1.1
+![lighttpd](images/OpenWrt/lighttpd.png)
 
-#xxx.xxx.xxx.xxx 可以使用Xbox下载助手测速找出最快IP，分三组IP，目前国内IP大部分不通用，需要分别测速(Akamai IP可以通用)
-#第一组，主下载域名（PC主机共用）
-assets1.xboxlive.cn			xxx.xxx.xxx.xxx
-assets2.xboxlive.cn			xxx.xxx.xxx.xxx
-d1.xboxlive.cn				xxx.xxx.xxx.xxx
-d2.xboxlive.cn				xxx.xxx.xxx.xxx
+</details>
 
-#第二组，XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
-dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
-dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
 
-#第三组，应用和部分PC游戏使用此域名下载
-dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
-tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
+<details>
+<summary style="font-size: 1.5em; font-weight: bold;">方法二：Nginx</summary>
+
+**1.安装 Nginx**
+<details open>
+<summary>OpenWrt 25.12 及更新（apk）</summary>
+
+```sh
+apk update
+apk add nginx
 ```
 
-![图2](images/OpenWrt/Op3.png)
-![图3](images/SpeedTest.png)
+</details>
 
+<details>
+<summary>OpenWrt 24.10 及更早（opkg）</summary>
 
-最后在浏览器中输入(电脑需要关闭IPv6，建议在 InPrivate 窗口中打开链接，避免浏览器缓存) http://xvcf1.xboxlive.com/Z/routing/extraextralarge.txt, 看到地址变成 http://assets1.xboxlive.cn/Z/routing/extraextralarge.txt 表示成功跳转到cn，接着打开你的Xbox又能愉快地下载。
+```sh
+opkg update
+opkg install nginx
+```
+</details>
 
-
-
-
-
-## 方法二：Nginx	
-注：部分使用了Nginx替换Uhttpd固件可以省略步骤 1、2 
-1. 修改uhttpd端口, 这次用管理页面直接修改(系统->Web管理)，端口改为8080保存重启。
-没有此页面可以参考上面Lighttpd修改uhttpd端口
-![图2.1](images/OpenWrt/Op2.1.png)
-
-2. 重启后选择 系统->软件包，刷新列表，过滤器中输入 nginx 查找，找到后安装 nginx。
-![图2.2](images/OpenWrt/Op2.2.png)
-![图2.3](images/OpenWrt/Op2.3.png)
-
-3. SSH连进路由器
-```bash
+**2.配置 nginx**
+```sh
 vi /etc/nginx/conf.d/xbox.conf
 ```
-按 i 进入编辑模式，然后复制下面代码，Shift+Inset 粘贴，按ESC键 跳到命令模式，然后输入 :wq 保存文件并退出vi
-```bash
+
+```sh
 server_names_hash_bucket_size 64;
 
 server {
@@ -210,61 +280,38 @@ server {
 
     return 302 http://assets2.xboxlive.cn$request_uri;
 }
-```
-![图2.4](images/OpenWrt/Op2.4.png)
 
-启动 nginx 服务以及设置其开机自启。
-```bash
-/etc/init.d/nginx start
-/etc/init.d/nginx enable
-#重启nginx
+# Fallback proxy: Forward all other requests to the local port 8080
+server {
+    listen 80 default_server;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```sh
+# 重启 nginx
 /etc/init.d/nginx restart
 ```
-![图2.5](images/OpenWrt/Op2.5.png)
 
-4.打开OpenWrt管理页(http://192.168.1.1:8080) 网络-》主机名 ，添加 主机名：
-```bash
-xvcf1.xboxlive.com			192.168.1.1
-xvcf2.xboxlive.com			192.168.1.1
-assets1.xboxlive.com			192.168.1.1
-assets2.xboxlive.com			192.168.1.1
-d1.xboxlive.com				192.168.1.1
-d2.xboxlive.com				192.168.1.1
-dlassets.xboxlive.com			192.168.1.1
-dlassets2.xboxlive.com			192.168.1.1
-#2026-11-11 更新 SRV转发
-5.xb.delivery.microsoft.com		192.168.1.1
-assets1.xboxlive.com.edgesuite.net	192.168.1.1
-cl-glcb907925.gcdn.co			192.168.1.1
-fg.microsoft.map.fastly.net		192.168.1.1
+![nginx](images/OpenWrt/nginx.png)
 
-#xxx.xxx.xxx.xxx 可以使用Xbox下载助手测速找出最快IP，分 三组IP，目前国内IP大部分不通用，需要分别测速(Akamai IP可以通用)
-#第一组，主下载域名（PC主机共用）
-assets1.xboxlive.cn			xxx.xxx.xxx.xxx
-assets2.xboxlive.cn			xxx.xxx.xxx.xxx
-d1.xboxlive.cn				xxx.xxx.xxx.xxx
-d2.xboxlive.cn				xxx.xxx.xxx.xxx
-
-#第二组，XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
-dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
-dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
-
-#第二组，应用和部分PC游戏使用此域名下载
-dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
-tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
-```
-
-![图2](images/OpenWrt/Op3.png)
-![图3](images/SpeedTest.png)
+</details>
 
 
-最后在浏览器中输入(电脑需要关闭IPv6，建议在 InPrivate 窗口中打开链接，避免浏览器缓存) http://xvcf1.xboxlive.com/Z/routing/extraextralarge.txt, 看到地址变成 http://assets1.xboxlive.cn/Z/routing/extraextralarge.txt 表示成功跳转到cn，接着打开你的Xbox又能愉快地下载。
+<details>
+<summary style="font-size: 1.5em; font-weight: bold;">方法三：其它服务器</summary>
+Caddy
 
-## 方法三：Caddy
-
-Caddyfile:
-
-```
+```sh
 http://assets1.xboxlive.com, http://d1.xboxlive.com, http://xvcf1.xboxlive.com {
         redir http://assets1.xboxlive.cn{uri}
 }
@@ -282,9 +329,35 @@ http://5.xb.delivery.microsoft.com, http://assets1.xboxlive.com.edgesuite.net, h
 }
 ```
 
-与方法一、二相同，在路由器中把 *.xboxlive.com 域名劫持到 Caddy 服务器 IP.
-
-## 其它：IIS	
+IIS
 https://tieba.baidu.com/p/7151558145
 
+</details>
 
+
+### 检验效果
+
+分别在终端中执行对应命令，检查 HTTP 状态码和 `Location` 响应头：
+
+```sh
+# PowerShell（Windows）
+curl.exe -4 -sSI http://assets1.xboxlive.com/ | Select-String -Pattern 'HTTP/|Location:'
+
+# Bash（Linux/macOS）
+curl -4 -sSI http://assets1.xboxlive.com/ | grep -iE 'HTTP/|Location:'
+```
+
+**预期输出：**
+
+```text
+HTTP/1.1 302 Found
+Location: http://assets1.xboxlive.cn/
+```
+
+如果返回状态码为 `302`，且 `Location` 指向 `http://assets1.xboxlive.cn/` ，则说明重定向配置已生效。
+
+
+# 相关项目
+- **[kamingchan/XboxDownloadOpenWrt](https://github.com/kamingchan/XboxDownloadOpenWrt)**：OpenWrt 路由器 Xbox 下载加速插件
+- **[VictorTran1023/openwrt-xbox-fullspeed-kit](https://github.com/VictorTran1023/openwrt-xbox-fullspeed-kit)**：OpenWrt 透明代理环境下的 Xbox 满速下载与分流套件
+- **[Zachery-Liu/luci-app-xboxdownload-openwrt](https://github.com/Zachery-Liu/luci-app-xboxdownload-openwrt)**：OpenWrt 的 Xbox 下载加速 LuCI 插件
