@@ -2,7 +2,7 @@
 提速原理请参考 PC [Xbox下载助手](https://github.com/skydevil88/XboxDownload "Xbox下载助手")，同时支持PC微软商店加速。
 支持 Docker 路由器(小米、TP-LINK 等部分型号)、NAS 也可以通过 Docker 使用 macvlan 创建独立 ip 安装 Nginx 实现跳转国内下载。
 
-以下教程里面的 192.168.1.1 替换为您的 Openwrt 路由器的 ip 地址
+以下教程里面的 192.168.1.1 替换为您的 OpenWrt 路由器的 ip 地址
 
 # 前期准备
 **1. Xbox 使用此方法时，需要关闭路由器的 IPv6 功能，以防 Xbox 优先使用外部 IPv6 DNS，绕过本地 IPv4 DNS 设置。**
