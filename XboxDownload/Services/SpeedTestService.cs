@@ -173,7 +173,7 @@ public static class SpeedTestService
         return bag.Count >= 5 ? [.. bag] : [.. items.OrderBy(_ => Random.Shared.Next()).Take(30)];
     }
 
-    public static async Task PingAndTestAsync(IpItem item, Uri uri, long rangeTo, TimeSpan timeout, string userAgent, CancellationToken token)
+    public static async Task PingAndTestAsync(IpItem item, Uri uri, long rangeTo, TimeSpan timeout, string? userAgent, CancellationToken token)
     {
         item.Ttl = null;
         item.RoundtripTime = null;
@@ -190,9 +190,13 @@ public static class SpeedTestService
         }
 
         if (speedTask is not null)
+        {
             await Task.WhenAll(pingTask, speedTask);
+        }
         else
+        {
             await pingTask;
+        }
     }
 
     public static async Task PingAsync(IpItem item, IPAddress ip, CancellationToken token)
@@ -216,7 +220,7 @@ public static class SpeedTestService
         }
     }
 
-    private static async Task TestDownloadSpeedAsync(IpItem item, Uri uri, long rangeTo, TimeSpan timeout, string userAgent, CancellationToken token)
+    private static async Task TestDownloadSpeedAsync(IpItem item, Uri uri, long rangeTo, TimeSpan timeout, string? userAgent, CancellationToken token)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
         cts.CancelAfter(timeout);

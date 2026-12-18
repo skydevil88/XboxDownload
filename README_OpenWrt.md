@@ -6,7 +6,7 @@
 
 # 前期准备
 **1. Xbox 使用此方法时，需要关闭路由器的 IPv6 功能，以防 Xbox 优先使用外部 IPv6 DNS，绕过本地 IPv4 DNS 设置。**
-如果有其它设备需要用到 IPv6，也可以通过以下设置，仅屏蔽 Xbox 的 IPv6。
+如果有其它设备需要用到 IPv6，也可以通过以下规则设置，仅屏蔽 Xbox 的 IPv6。
 
 <details>
 <summary>nftables 规则（OpenWrt 22.03 及更新版本）</summary>
@@ -16,7 +16,7 @@
 mkdir -p /usr/share/nftables.d/chain-pre/input
 
 # 写入 IPv6 拦截规则
-# 多台 Xbox 或 PC：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
+# 多台 Xbox：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
 cat > /usr/share/nftables.d/chain-pre/input/30-block-xbox-icmpv6.nft <<'EOF'
 ether saddr AA:BB:CC:DD:EE:FF meta l4proto ipv6-icmp drop
 EOF
@@ -32,8 +32,7 @@ EOF
 在 LuCI 中进入「网络 → 防火墙 → 自定义规则」，添加以下规则
 
 ```sh
-# 写入 IPv6 拦截规则
-# 多台 Xbox 或 PC：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
+# 多台 Xbox：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
 ip6tables -I INPUT -p icmpv6 -m mac --mac-source AA:BB:CC:DD:EE:FF -j DROP
 ```
 </details>
@@ -100,7 +99,7 @@ tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
 ![主机名映射](images/OpenWrt/hostnames.png)
 
-**4. 修改 Uhttpd 端口，部分使用了 Nginx 替换 Uhttpd 固件可以省略步骤。**（修改后进入 OpenWrt 管理页面要用 192.168.1.1:8080，修改端口目的是要让出 80 端口给 Lighttpd 或者 Nginx 使用）
+**4. 修改 Uhttpd 端口，部分使用了 Nginx 替换 Uhttpd 固件可以省略此步骤。**（修改后进入 OpenWrt 管理页面要用 192.168.1.1:8080，修改端口目的是要让出 80 端口给 Lighttpd 或者 Nginx 使用）
 ```sh
 # uhttpd 监听端口 80 改为 8080，443 改为 8443
 # list listen_http '0.0.0.0:80' --> list listen_http '0.0.0.0:8080'
@@ -350,7 +349,7 @@ curl -4 -sSI http://assets1.xboxlive.com/ | grep -iE 'HTTP/|Location:'
 **预期输出：**
 
 ```text
-HTTP/1.1 302 Found
+HTTP/1.1 302 Moved Temporarily
 Location: http://assets1.xboxlive.cn/
 ```
 

@@ -825,10 +825,7 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         if (uri != null)
         {
-
-            var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; // 国外 IP 测试下载 30 MiB，国内 IP 测试下载 50 MiB
-            var timeout = TimeSpan.FromSeconds(SelectedTimeout);
-            var userAgent = uri.Host.EndsWith(".nintendo.net") ? "XboxDownload/Nintendo NX" : "XboxDownload";
+            var (rangeTo, timeout, userAgent) = GetSpeedTestOptions(uri);
 
             foreach (var item in IpItems.Where(p => p.IsSelected))
             {
@@ -879,9 +876,7 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         if (uri != null)
         {
-            var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; // 国外 IP 测试下载 30 MiB，国内 IP 测试下载 50 MiB
-            var timeout = TimeSpan.FromSeconds(SelectedTimeout);
-            var userAgent = uri.Host.EndsWith(".nintendo.net") ? "XboxDownload/Nintendo NX" : "XboxDownload";
+            var (rangeTo, timeout, userAgent) = GetSpeedTestOptions(uri);
 
             await SpeedTestService.PingAndTestAsync(item, uri, rangeTo, timeout, userAgent, token);
 
@@ -896,6 +891,22 @@ public partial class SpeedTestViewModel : ViewModelBase
             if (!IPAddress.TryParse(item.Ip, out var ip)) return;
             await SpeedTestService.PingAsync(item, ip, token);
         }
+    }
+
+    /// <summary>
+    /// 根据测速目标和导入类型获取下载测速参数。
+    /// </summary>
+    private (long RangeTo, TimeSpan Timeout, string? UserAgent) GetSpeedTestOptions(Uri uri)
+    {
+        var rangeTo = SelectedImportOption!.Key.StartsWith("Akamai") ? 31457279 : 52428799; // 国外 IP 测试下载 30 MiB，国内 IP 测试下载 50 MiB
+        var timeout = TimeSpan.FromSeconds(SelectedTimeout);
+        var userAgent = uri.Host.EndsWith(".xboxlive.cn")
+            ? null
+            : uri.Host.EndsWith(".nintendo.net")
+                ? $"{nameof(XboxDownload)}/Nintendo NX"
+                : nameof(XboxDownload);
+
+        return (rangeTo, timeout, userAgent);
     }
 
     /// <summary>
