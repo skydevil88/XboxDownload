@@ -38,6 +38,7 @@ public static class Setup
 
         services.AddHttpClient(HttpClientNames.ProxyTest, client =>
         {
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
             client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
             {
                 NoCache = true,
