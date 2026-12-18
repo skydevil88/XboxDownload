@@ -23,6 +23,8 @@ public class HttpClientHelper
 {
     public static readonly HttpRequestOptionsKey<IPAddress> TargetIpOption = new(nameof(TargetIpOption));
 
+    private static readonly HttpClient SpeedTestClient = CreateSpeedTestClient();
+
     private static IHttpClientFactory? HttpClientFactory => App.Services?.GetRequiredService<IHttpClientFactory>();
 
     public static async Task<string> GetStringContentAsync(string url, string method = "GET", string? postData = null, string? contentType = null, Dictionary<string, string>? headers = null, int timeout = 30000, string? name = null, string? charset = null, IPAddress? directIp = null, CancellationToken token = default)
@@ -86,7 +88,7 @@ public class HttpClientHelper
         var tasks = proxies.Select(async proxy =>
         {
             var url = proxy + (string.IsNullOrEmpty(proxy) ? path : path.Replace("https://", ""));
-            using var response = await SendRequestAsync(url, headers: headers, timeout: timeout, name: HttpClientNames.SpeedTest, token: cts.Token);
+            using var response = await SendRequestAsync(url, headers: headers, timeout: timeout, name: HttpClientNames.ProxyTest, token: cts.Token);
             if (response is not { IsSuccessStatusCode: true }) return null;
             using var ms = new MemoryStream();
             try
@@ -171,21 +173,54 @@ public class HttpClientHelper
 
         try
         {
-            var client = HttpClientFactory?.CreateClient(HttpClientNames.SpeedTest);
-            if (client == null) return null;
-
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             request.Options.Set(TargetIpOption, ip);
             request.Headers.Range = new RangeHeaderValue(rangeFrom, rangeTo);
             if (!string.IsNullOrEmpty(userAgent))
                 request.Headers.UserAgent.ParseAdd(userAgent);
 
-            return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            return await SpeedTestClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
         }
         catch
         {
             return null;
         }
+    }
+
+    private static HttpClient CreateSpeedTestClient()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            UseProxy = false,
+            AllowAutoRedirect = false,
+            AutomaticDecompression = DecompressionMethods.None,
+            PooledConnectionLifetime = TimeSpan.Zero,
+            PooledConnectionIdleTimeout = TimeSpan.Zero
+        };
+        handler.ConnectCallback = async (context, cancellationToken) =>
+        {
+            if (!context.InitialRequestMessage.Options.TryGetValue(TargetIpOption, out var ip))
+                throw new InvalidOperationException("A target IP address is required for speed tests.");
+
+            var socket = new Socket(ip.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
+            {
+                NoDelay = true
+            };
+
+            try
+            {
+                await socket.ConnectAsync(ip, context.DnsEndPoint.Port, cancellationToken);
+            }
+            catch
+            {
+                socket.Dispose();
+                throw;
+            }
+
+            return new NetworkStream(socket, ownsSocket: true);
+        };
+
+        return new HttpClient(handler, disposeHandler: true);
     }
 
     public static async Task OpenUrlAsync(string url)
@@ -230,5 +265,5 @@ public static class HttpClientNames
 {
     public const string Default = nameof(Default);
     public const string XboxDownload = nameof(XboxDownload);
-    public const string SpeedTest = nameof(SpeedTest);
+    public const string ProxyTest = nameof(ProxyTest);
 }

@@ -36,7 +36,7 @@ public static class Setup
             client.BaseAddress = new Uri(UpdateService.Website);
         }).ConfigurePrimaryHttpMessageHandler(CreateBaseHandler);
 
-        services.AddHttpClient(HttpClientNames.SpeedTest, client =>
+        services.AddHttpClient(HttpClientNames.ProxyTest, client =>
         {
             client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
             {
@@ -45,7 +45,7 @@ public static class Setup
                 MustRevalidate = true
             };
             client.DefaultRequestHeaders.Pragma.ParseAdd("no-cache");
-        }).ConfigurePrimaryHttpMessageHandler(CreateSpeedTestHandler);
+        }).ConfigurePrimaryHttpMessageHandler(CreateProxyTestHandler);
 
         services.AddSingleton<HttpClientHelper>();
 
@@ -68,7 +68,7 @@ public static class Setup
         UseProxy = true
     };
 
-    private static SocketsHttpHandler CreateSpeedTestHandler()
+    private static SocketsHttpHandler CreateProxyTestHandler()
     {
         var handler = new SocketsHttpHandler
         {
