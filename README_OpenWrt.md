@@ -207,7 +207,7 @@ proxy.server = (
 <details>
 <summary style="font-size: 1.5em; font-weight: bold;">方法二：Nginx</summary>
 
-**1.安装 Nginx**
+**1.安装 Nginx** （固件已内置 Nginx，无需额外安装，并删除 Fallback proxy 后续代码）
 <details open>
 <summary>OpenWrt 25.12 及更新（apk）</summary>
 
