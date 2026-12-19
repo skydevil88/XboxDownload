@@ -108,7 +108,6 @@ vi /etc/dnsmasq.conf
 ```
 
 ```text
-# 添加以下内容
 address=/assets1.xboxlive.com/192.168.1.1
 address=/assets2.xboxlive.com/192.168.1.1
 address=/d1.xboxlive.com/192.168.1.1
