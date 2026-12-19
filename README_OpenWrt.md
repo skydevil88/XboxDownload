@@ -89,7 +89,7 @@ assets2.xboxlive.cn			xxx.xxx.xxx.xxx
 d1.xboxlive.cn				xxx.xxx.xxx.xxx
 d2.xboxlive.cn				xxx.xxx.xxx.xxx
 
-# 第二组（cn1），XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
+# 第二组（cn2），XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
 dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
 dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
 
