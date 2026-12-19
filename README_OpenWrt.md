@@ -98,6 +98,38 @@ dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
 dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
 tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
+
+<details>
+<summary>如果不想手动逐条添加，可以直接将以下配置写入 /etc/dnsmasq.conf</summary>
+
+```
+# 编辑配置文件
+vi /etc/dnsmasq.conf
+```
+
+```text
+# 添加以下内容
+address=/assets1.xboxlive.com/192.168.1.1
+address=/assets2.xboxlive.com/192.168.1.1
+address=/d1.xboxlive.com/192.168.1.1
+address=/d2.xboxlive.com/192.168.1.1
+address=/xvcf1.xboxlive.com/192.168.1.1
+address=/xvcf2.xboxlive.com/192.168.1.1
+address=/dlassets.xboxlive.com/192.168.1.1
+address=/dlassets2.xboxlive.com/192.168.1.1
+address=/5.xb.delivery.microsoft.com/192.168.1.1
+address=/assets1.xboxlive.com.edgesuite.net/192.168.1.1
+address=/cl-glcb907925.gcdn.co/192.168.1.1
+address=/fg.microsoft.map.fastly.net/192.168.1.1
+```
+
+```
+# 保存配置后，重启 dnsmasq 使配置生效
+/etc/init.d/dnsmasq restart
+```
+
+</details>
+
 ![主机名映射](images/OpenWrt/hostnames.png)
 
 **4. 修改 Uhttpd 端口，部分使用了 Nginx 替换 Uhttpd 固件可以省略此步骤。**（修改后进入 OpenWrt 管理页面要用 192.168.1.1:8080，修改端口目的是要让出 80 端口给 Lighttpd 或者 Nginx 使用）
