@@ -83,17 +83,17 @@ fg.microsoft.map.fastly.net		192.168.1.1
 
 # 以下三组可以不加，不加使用 DNS 自动解释，系统只负责跳转国内 CDN
 # xxx.xxx.xxx.xxx 可以使用 Xbox 下载助手测速找出最快 IP，分三组 IP，不要使用 IPv6，可使用 Akamai IP)
-# 第一组，主下载域名（PC主机共用）
+# 第一组（cn1），主下载域名
 assets1.xboxlive.cn			xxx.xxx.xxx.xxx
 assets2.xboxlive.cn			xxx.xxx.xxx.xxx
 d1.xboxlive.cn				xxx.xxx.xxx.xxx
 d2.xboxlive.cn				xxx.xxx.xxx.xxx
 
-# 第二组，XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
+# 第二组（cn1），XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
 dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
 dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
 
-# 第三组，应用和部分PC游戏使用此域名下载
+# 第三组（应用下载），应用和部分PC游戏使用此域名下载
 dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
 tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
