@@ -228,7 +228,7 @@ proxy.server = (
 ```
 
 ```sh
-# 重启 lighttpd
+# 重启 Lighttpd
 /etc/init.d/lighttpd restart
 ```
 
@@ -330,7 +330,7 @@ server {
 ```
 
 ```sh
-# 重启 nginx
+# 重启 Nginx
 /etc/init.d/nginx restart
 ```
 
