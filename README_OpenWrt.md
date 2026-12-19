@@ -82,7 +82,7 @@ cl-glcb907925.gcdn.co			192.168.1.1
 fg.microsoft.map.fastly.net		192.168.1.1
 
 # 以下三组可以不加，不加使用 DNS 自动解释，系统只负责跳转国内 CDN
-# xxx.xxx.xxx.xxx 可以使用 Xbox 下载助手测速找出最快 IP，分三组 IP，目前国内 IP 大部分不通用，需要分别测速(Akamai IP 可以通用)
+# xxx.xxx.xxx.xxx 可以使用 Xbox 下载助手测速找出最快 IP，不要使用 IPv6，分三组 IP，目前国内 IP 大部分不通用，需要分别测速(Akamai IP 可以通用)
 # 第一组，主下载域名（PC主机共用）
 assets1.xboxlive.cn			xxx.xxx.xxx.xxx
 assets2.xboxlive.cn			xxx.xxx.xxx.xxx
