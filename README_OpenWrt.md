@@ -93,7 +93,7 @@ d2.xboxlive.cn				xxx.xxx.xxx.xxx
 dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
 dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
 
-# 第三组（应用下载），应用和部分PC游戏使用此域名下载
+# 第三组（应用下载），商店应用和部分 PC 游戏使用此域名下载
 dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
 tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
