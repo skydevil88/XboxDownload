@@ -100,7 +100,7 @@ tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
 
 <details>
-<summary>如果不想手动逐条添加，可以直接写入配置 `/etc/dnsmasq.conf`</summary>
+<summary>如果不想手动逐条添加，可以直接写入配置 /etc/dnsmasq.conf</summary>
 
 ```sh
 # 编辑配置文件
