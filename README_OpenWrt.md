@@ -65,7 +65,7 @@ dig SRV assets-srvs-net.trafficmanager.net
 
 在 LuCI 中进入「网络 → DNS → DNS 记录 → 主机名映射」
 ```
-# 需要跳转国内 CDN 域名
+# 需要跳转国内 CDN 下载域名
 assets1.xboxlive.com			192.168.1.1
 assets2.xboxlive.com			192.168.1.1
 d1.xboxlive.com				192.168.1.1
@@ -75,13 +75,13 @@ xvcf2.xboxlive.com			192.168.1.1
 dlassets.xboxlive.com			192.168.1.1
 dlassets2.xboxlive.com			192.168.1.1
 
-# SRV 调度域名，2026-11 新增
+# SRV 调度下载域名，2026-11 新增
 5.xb.delivery.microsoft.com		192.168.1.1
 assets1.xboxlive.com.edgesuite.net	192.168.1.1
 cl-glcb907925.gcdn.co			192.168.1.1
 fg.microsoft.map.fastly.net		192.168.1.1
 
-# 以下三组可以不加，不加使用 DNS 自动解释，系统只负责跳转国内 CDN
+# 以下三组可以不加，不加使用上游 DNS 自动解释，系统只负责跳转国内 CDN
 # xxx.xxx.xxx.xxx 可以使用 Xbox 下载助手测速找出最快 IP，分三组 IP，不要使用 IPv6，可使用 Akamai IP)
 # 第一组（cn1），主下载域名
 assets1.xboxlive.cn			xxx.xxx.xxx.xxx
