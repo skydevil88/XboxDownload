@@ -100,14 +100,15 @@ tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 ```
 
 <details>
-<summary>如果不想手动逐条添加，可以直接将以下配置写入 /etc/dnsmasq.conf</summary>
+<summary>如果不想手动逐条添加，可以直接写入配置 `/etc/dnsmasq.conf`</summary>
 
-```
+```sh
 # 编辑配置文件
 vi /etc/dnsmasq.conf
 ```
 
 ```text
+# 添加以下内容
 address=/assets1.xboxlive.com/192.168.1.1
 address=/assets2.xboxlive.com/192.168.1.1
 address=/d1.xboxlive.com/192.168.1.1
@@ -122,7 +123,7 @@ address=/cl-glcb907925.gcdn.co/192.168.1.1
 address=/fg.microsoft.map.fastly.net/192.168.1.1
 ```
 
-```
+```sh
 # 保存配置后，重启 dnsmasq 使配置生效
 /etc/init.d/dnsmasq restart
 ```
