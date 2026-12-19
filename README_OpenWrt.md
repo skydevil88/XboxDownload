@@ -123,7 +123,7 @@ vi /etc/config/uhttpd
 
 B站视频教程：https://www.bilibili.com/video/BV1wP4y1G7zf
 
-**1.安装 lighttpd**
+**1.安装 Lighttpd**
 <details open>
 <summary>OpenWrt 25.12 及更新（apk）</summary>
 
