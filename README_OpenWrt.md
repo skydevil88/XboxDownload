@@ -143,7 +143,7 @@ opkg install lighttpd lighttpd-mod-redirect lighttpd-mod-proxy
 ```
 </details>
 
-**2.配置 lighttpd**
+**2.配置 Lighttpd**
 ```sh
 vi /etc/lighttpd/conf.d/1-xbox.conf
 ```
@@ -227,7 +227,7 @@ opkg install nginx
 ```
 </details>
 
-**2.配置 nginx**
+**2.配置 Nginx**
 ```sh
 vi /etc/nginx/conf.d/xbox.conf
 ```
