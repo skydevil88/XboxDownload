@@ -153,7 +153,15 @@ cat > /etc/uhttpd/xbox-redirect.json <<'EOF'
           "redirect",
           "http://assets1.xboxlive.cn%REQUEST_URI%"
         ],
+        "xvcf1.xboxlive.com": [
+          "redirect",
+          "http://assets1.xboxlive.cn%REQUEST_URI%"
+        ],
         "assets2.xboxlive.com": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "xvcf2.xboxlive.com": [
           "redirect",
           "http://assets2.xboxlive.cn%REQUEST_URI%"
         ],
@@ -164,14 +172,6 @@ cat > /etc/uhttpd/xbox-redirect.json <<'EOF'
         "d2.xboxlive.com": [
           "redirect",
           "http://d2.xboxlive.cn%REQUEST_URI%"
-        ],
-        "xvcf1.xboxlive.com": [
-          "redirect",
-          "http://assets1.xboxlive.cn%REQUEST_URI%"
-        ],
-        "xvcf2.xboxlive.com": [
-          "redirect",
-          "http://assets2.xboxlive.cn%REQUEST_URI%"
         ],
         "dlassets.xboxlive.com": [
           "redirect",
@@ -350,11 +350,11 @@ done
 
 ```text
 assets1.xboxlive.com                          302 http://assets1.xboxlive.cn/
+xvcf1.xboxlive.com                            302 http://assets1.xboxlive.cn/
 assets2.xboxlive.com                          302 http://assets2.xboxlive.cn/
+xvcf2.xboxlive.com                            302 http://assets2.xboxlive.cn/
 d1.xboxlive.com                               302 http://d1.xboxlive.cn/
 d2.xboxlive.com                               302 http://d2.xboxlive.cn/
-xvcf1.xboxlive.com                            302 http://assets1.xboxlive.cn/
-xvcf2.xboxlive.com                            302 http://assets2.xboxlive.cn/
 dlassets.xboxlive.com                         302 http://dlassets.xboxlive.cn/
 dlassets2.xboxlive.com                        302 http://dlassets2.xboxlive.cn/
 5.xb.delivery.microsoft.com                   302 http://assets2.xboxlive.cn/
