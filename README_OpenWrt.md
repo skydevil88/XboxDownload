@@ -278,8 +278,8 @@ EOF
 
 分别在终端中执行对应命令：
 
-<details>
-<summary open>PowerShell（Windows）</summary>
+<details open>
+<summary>PowerShell（Windows）</summary>
 
 ```powershell
 $hosts = @(
