@@ -215,7 +215,7 @@ uci commit uhttpd
 
 
 <details>
-<summary style="font-size: 1.5em; font-weight: bold;">2.1 Nginx 配置（适用于使用 Nginx 替代 uHTTPd 的固件）</summary>
+<summary style="font-size: 1.5em; font-weight: bold;">2.2 Nginx 配置（适用于使用 Nginx 替代 uHTTPd 的固件）</summary>
 
 ```sh
 # 创建重定向规则
