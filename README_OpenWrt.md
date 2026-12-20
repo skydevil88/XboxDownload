@@ -159,11 +159,11 @@ cat > /etc/uhttpd/xbox-redirect.json <<'EOF'
         ],
         "d1.xboxlive.com": [
           "redirect",
-          "http://assets1.xboxlive.cn%REQUEST_URI%"
+          "http://d1.xboxlive.cn%REQUEST_URI%"
         ],
         "d2.xboxlive.com": [
           "redirect",
-          "http://assets2.xboxlive.cn%REQUEST_URI%"
+          "http://d2.xboxlive.cn%REQUEST_URI%"
         ],
         "xvcf1.xboxlive.com": [
           "redirect",
@@ -226,7 +226,6 @@ server {
     listen 80;
     server_name
         assets1.xboxlive.com
-        d1.xboxlive.com
         xvcf1.xboxlive.com;
 
     return 302 http://assets1.xboxlive.cn$request_uri;
@@ -235,11 +234,26 @@ server {
 server {
     listen 80;
     server_name
+        d1.xboxlive.com
+
+    return 302 http://d1.xboxlive.cn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name
         assets2.xboxlive.com
-        d2.xboxlive.com
         xvcf2.xboxlive.com;
 
     return 302 http://assets2.xboxlive.cn$request_uri;
+}
+
+server {
+    listen 80;
+    server_name
+        d2.xboxlive.com
+
+    return 302 http://d2.xboxlive.cn$request_uri;
 }
 
 server {
@@ -337,8 +351,8 @@ done
 ```text
 assets1.xboxlive.com                          302 http://assets1.xboxlive.cn/
 assets2.xboxlive.com                          302 http://assets2.xboxlive.cn/
-d1.xboxlive.com                               302 http://assets1.xboxlive.cn/
-d2.xboxlive.com                               302 http://assets2.xboxlive.cn/
+d1.xboxlive.com                               302 http://d1.xboxlive.cn/
+d2.xboxlive.com                               302 http://d2.xboxlive.cn/
 xvcf1.xboxlive.com                            302 http://assets1.xboxlive.cn/
 xvcf2.xboxlive.com                            302 http://assets2.xboxlive.cn/
 dlassets.xboxlive.com                         302 http://dlassets.xboxlive.cn/
