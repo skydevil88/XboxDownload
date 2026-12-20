@@ -234,18 +234,18 @@ server {
 server {
     listen 80;
     server_name
-        d1.xboxlive.com
+        assets2.xboxlive.com
+        xvcf2.xboxlive.com;
 
-    return 302 http://d1.xboxlive.cn$request_uri;
+    return 302 http://assets2.xboxlive.cn$request_uri;
 }
 
 server {
     listen 80;
     server_name
-        assets2.xboxlive.com
-        xvcf2.xboxlive.com;
+        d1.xboxlive.com
 
-    return 302 http://assets2.xboxlive.cn$request_uri;
+    return 302 http://d1.xboxlive.cn$request_uri;
 }
 
 server {
