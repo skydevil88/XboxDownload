@@ -153,21 +153,21 @@ cat > /etc/uhttpd/xbox-redirect.json <<'EOF'
           "redirect",
           "http://assets1.xboxlive.cn%REQUEST_URI%"
         ],
-        "d1.xboxlive.com": [
-          "redirect",
-          "http://assets1.xboxlive.cn%REQUEST_URI%"
-        ],
-        "xvcf1.xboxlive.com": [
-          "redirect",
-          "http://assets1.xboxlive.cn%REQUEST_URI%"
-        ],
         "assets2.xboxlive.com": [
           "redirect",
           "http://assets2.xboxlive.cn%REQUEST_URI%"
         ],
+        "d1.xboxlive.com": [
+          "redirect",
+          "http://assets1.xboxlive.cn%REQUEST_URI%"
+        ],
         "d2.xboxlive.com": [
           "redirect",
           "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "xvcf1.xboxlive.com": [
+          "redirect",
+          "http://assets1.xboxlive.cn%REQUEST_URI%"
         ],
         "xvcf2.xboxlive.com": [
           "redirect",
