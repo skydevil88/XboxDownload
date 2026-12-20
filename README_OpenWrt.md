@@ -312,12 +312,15 @@ $hosts = @(
   "cl-glcb907925.gcdn.co"
   "fg.microsoft.map.fastly.net"
 )
+
 foreach ($hostName in $hosts) {
   $result = & curl.exe -4 -sS -o NUL `
-    -w "%{http_code} %{redirect_url}" `
+    -w "%{remote_ip} %{http_code} %{redirect_url}" `
     "http://${hostName}/" 2>&1
+
   "{0,-45} {1}" -f $hostName, ($result -join "")
 }
+
 ```
 </details>
 
@@ -341,7 +344,7 @@ for host in \
 do
   printf '%-45s ' "$host"
   curl -4 -sS -o /dev/null \
-    -w '%{http_code} %{redirect_url}\n' \
+    -w '%{remote_ip} %{http_code} %{redirect_url}\n' \
     "http://${host}/"
 done
 ```
@@ -351,18 +354,18 @@ done
 **预期输出：**
 
 ```text
-assets1.xboxlive.com                          302 http://assets1.xboxlive.cn/
-assets2.xboxlive.com                          302 http://assets2.xboxlive.cn/
-d1.xboxlive.com                               302 http://d1.xboxlive.cn/
-d2.xboxlive.com                               302 http://d2.xboxlive.cn/
-xvcf1.xboxlive.com                            302 http://assets1.xboxlive.cn/
-xvcf2.xboxlive.com                            302 http://assets2.xboxlive.cn/
-dlassets.xboxlive.com                         302 http://dlassets.xboxlive.cn/
-dlassets2.xboxlive.com                        302 http://dlassets2.xboxlive.cn/
-5.xb.delivery.microsoft.com                   302 http://assets2.xboxlive.cn/
-assets1.xboxlive.com.edgesuite.net            302 http://assets2.xboxlive.cn/
-cl-glcb907925.gcdn.co                         302 http://assets2.xboxlive.cn/
-fg.microsoft.map.fastly.net                   302 http://assets2.xboxlive.cn/
+assets1.xboxlive.com                          192.168.1.1 302 http://assets1.xboxlive.cn/
+assets2.xboxlive.com                          192.168.1.1 302 http://assets2.xboxlive.cn/
+d1.xboxlive.com                               192.168.1.1 302 http://d1.xboxlive.cn/
+d2.xboxlive.com                               192.168.1.1 302 http://d2.xboxlive.cn/
+xvcf1.xboxlive.com                            192.168.1.1 302 http://assets1.xboxlive.cn/
+xvcf2.xboxlive.com                            192.168.1.1 302 http://assets2.xboxlive.cn/
+dlassets.xboxlive.com                         192.168.1.1 302 http://dlassets.xboxlive.cn/
+dlassets2.xboxlive.com                        192.168.1.1 302 http://dlassets2.xboxlive.cn/
+5.xb.delivery.microsoft.com                   192.168.1.1 302 http://assets2.xboxlive.cn/
+assets1.xboxlive.com.edgesuite.net            192.168.1.1 302 http://assets2.xboxlive.cn/
+cl-glcb907925.gcdn.co                         192.168.1.1 302 http://assets2.xboxlive.cn/
+fg.microsoft.map.fastly.net                   192.168.1.1 302 http://assets2.xboxlive.cn/
 ```
 
 如果返回状态码为 `302`，且 `Location` 指向 `http://assets1.xboxlive.cn/` ，则说明重定向配置已生效。
