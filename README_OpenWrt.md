@@ -292,7 +292,7 @@ EOF
 
 分别在终端中执行对应命令：
 
-<details open>
+<details>
 <summary>PowerShell（Windows）</summary>
 
 ```powershell
