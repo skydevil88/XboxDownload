@@ -1,4 +1,4 @@
-### 旧教程备份，请使用 https://github.com/skydevil88/XboxDownload/README_OpenWrt.md
+### 旧教程备份，请使用 [README_OpenWrt.md](https://github.com/skydevil88/XboxDownload/blob/master/README_OpenWrt.md)
 
 
 # OpenWrt 安装 Lighttpd、Nginx，使用 URL 重写跳转国内 CDN 服务器加速下载
