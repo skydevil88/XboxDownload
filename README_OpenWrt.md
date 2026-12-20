@@ -243,7 +243,7 @@ server {
 server {
     listen 80;
     server_name
-        d1.xboxlive.com
+        d1.xboxlive.com;
 
     return 302 http://d1.xboxlive.cn$request_uri;
 }
@@ -251,7 +251,7 @@ server {
 server {
     listen 80;
     server_name
-        d2.xboxlive.com
+        d2.xboxlive.com;
 
     return 302 http://d2.xboxlive.cn$request_uri;
 }
