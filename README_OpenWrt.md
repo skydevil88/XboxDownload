@@ -258,14 +258,16 @@ server {
 
 server {
     listen 80;
-    server_name dlassets.xboxlive.com;
+    server_name
+        dlassets.xboxlive.com;
 
     return 302 http://dlassets.xboxlive.cn$request_uri;
 }
 
 server {
     listen 80;
-    server_name dlassets2.xboxlive.com;
+    server_name
+        dlassets2.xboxlive.com;
 
     return 302 http://dlassets2.xboxlive.cn$request_uri;
 }
