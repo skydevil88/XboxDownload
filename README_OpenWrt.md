@@ -297,7 +297,7 @@ $hosts = @(
   "fg.microsoft.map.fastly.net"
 )
 foreach ($hostName in $hosts) {
-  $result = & curl.exe -sS -o NUL `
+  $result = & curl.exe -4 -sS -o NUL `
     -w "%{http_code} %{redirect_url}" `
     "http://${hostName}/" 2>&1
   "{0,-45} {1}" -f $hostName, ($result -join "")
@@ -324,7 +324,7 @@ for host in \
   fg.microsoft.map.fastly.net
 do
   printf '%-45s ' "$host"
-  curl -sS -o /dev/null \
+  curl -4 -sS -o /dev/null \
     -w '%{http_code} %{redirect_url}\n' \
     "http://${host}/"
 done
