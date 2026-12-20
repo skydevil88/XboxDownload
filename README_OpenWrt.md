@@ -1,4 +1,4 @@
-# OpenWrt 安装 Lighttpd、Nginx，使用 URL 重写跳转国内 CDN 服务器加速下载
+# OpenWrt 实现下载链接自动跳转，使用国内 CDN 加速下载
 提速原理请参考 PC [Xbox下载助手](https://github.com/skydevil88/XboxDownload "Xbox下载助手")，同时支持PC微软商店加速。
 支持 Docker 路由器(小米、TP-LINK 等部分型号)、NAS 也可以通过 Docker 使用 macvlan 创建独立 ip 安装 Nginx 实现跳转国内下载。
 
@@ -132,140 +132,94 @@ address=/fg.microsoft.map.fastly.net/192.168.1.1
 
 ![主机名映射](images/OpenWrt/hostnames.png)
 
-**4. 修改 Uhttpd 端口，部分使用了 Nginx 替换 Uhttpd 固件可以省略此步骤。**（修改后进入 OpenWrt 管理页面要用 192.168.1.1:8080，修改端口目的是要让出 80 端口给 Lighttpd 或者 Nginx 使用）
-```sh
-# uhttpd 监听端口 80 改为 8080，443 改为 8443
-# list listen_http '0.0.0.0:80' --> list listen_http '0.0.0.0:8080'
-# list listen_http '[::]:80' --> list listen_http '[::]:8080'
-# list listen_https '0.0.0.0:443' --> list listen_https '0.0.0.0:8443'
-# list listen_https '[::]:443' --> list listen_https '[::]:8443'
 
-vi /etc/config/uhttpd
-```
+# 修改 Web 服务器配置
+<details>
+<summary style="font-size: 1.5em; font-weight: bold;">方法一：uHTTPd（OpenWrt 默认 Web 服务器）</summary>
+
 ```sh
-# 重启 uhttpd
+# 创建目录
+mkdir -p /etc/uhttpd
+
+# 创建重定向规则
+cat > /etc/uhttpd/xbox-redirect.json <<'EOF'
+{
+  "request": [
+    [
+      "case",
+      "HTTP_HOST",
+      {
+        "assets1.xboxlive.com": [
+          "redirect",
+          "http://assets1.xboxlive.cn%REQUEST_URI%"
+        ],
+        "d1.xboxlive.com": [
+          "redirect",
+          "http://assets1.xboxlive.cn%REQUEST_URI%"
+        ],
+        "xvcf1.xboxlive.com": [
+          "redirect",
+          "http://assets1.xboxlive.cn%REQUEST_URI%"
+        ],
+        "assets2.xboxlive.com": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "d2.xboxlive.com": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "xvcf2.xboxlive.com": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "dlassets.xboxlive.com": [
+          "redirect",
+          "http://dlassets.xboxlive.cn%REQUEST_URI%"
+        ],
+        "dlassets2.xboxlive.com": [
+          "redirect",
+          "http://dlassets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "5.xb.delivery.microsoft.com": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "assets1.xboxlive.com.edgesuite.net": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "cl-glcb907925.gcdn.co": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ],
+        "fg.microsoft.map.fastly.net": [
+          "redirect",
+          "http://assets2.xboxlive.cn%REQUEST_URI%"
+        ]
+      }
+    ]
+  ]
+}
+EOF
+
+# 配置规则文件
+uci set uhttpd.main.json_script='/etc/uhttpd/xbox-redirect.json'
+uci commit uhttpd
+
+# 重启 Lighttpd
 /etc/init.d/uhttpd restart
 ```
-![修改 uhttpd 端口](images/OpenWrt/uhttpd.png)
-
-
-
-# 开始安装 http 服务器 （只需要安装其中一个）
-<details>
-<summary style="font-size: 1.5em; font-weight: bold;">方法一：Lighttpd</summary>
-
-B站视频教程：https://www.bilibili.com/video/BV1wP4y1G7zf
-
-**1.安装 Lighttpd**
-<details open>
-<summary>OpenWrt 25.12 及更新（apk）</summary>
-
-```sh
-apk update
-apk add lighttpd lighttpd-mod-redirect lighttpd-mod-proxy
-```
-
-</details>
-
-<details>
-<summary>OpenWrt 24.10 及更早（opkg）</summary>
-
-```sh
-opkg update
-opkg install lighttpd lighttpd-mod-redirect lighttpd-mod-proxy
-```
-</details>
-
-**2.配置 Lighttpd**
-```sh
-vi /etc/lighttpd/conf.d/1-xbox.conf
-```
-
-```sh
-# 1. Load the required modules
-server.modules += (
-    "mod_redirect",
-    "mod_proxy"
-)
-
-# 2. Redirect core download domains to assets
-$HTTP["host"] =~ "^(assets1|d1|xvcf1)\.xboxlive\.com$" {
-    url.redirect-code = 302
-    url.redirect = ( "(.*)" => "http://assets1.xboxlive.cn$1" )
-}
-
-$HTTP["host"] =~ "^(assets2|d2|xvcf2)\.xboxlive\.com$" {
-    url.redirect-code = 302
-    url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
-}
-
-# 3. Redirect dlassets domains to their corresponding destinations
-$HTTP["host"] == "dlassets.xboxlive.com" {
-    url.redirect-code = 302
-    url.redirect = ( "(.*)" => "http://dlassets.xboxlive.cn$1" )
-}
-
-$HTTP["host"] == "dlassets2.xboxlive.com" {
-    url.redirect-code = 302
-    url.redirect = ( "(.*)" => "http://dlassets2.xboxlive.cn$1" )
-}
-
-# 4. Redirect other Microsoft CDN and SRV-related domains to assets2
-$HTTP["host"] =~ "^(5\.xb\.delivery\.microsoft\.com|assets1\.xboxlive\.com\.edgesuite\.net|cl-glcb907925\.gcdn\.co|fg\.microsoft\.map\.fastly\.net)$" {
-    url.redirect-code = 302
-    url.redirect = ( "(.*)" => "http://assets2.xboxlive.cn$1" )
-}
-
-# 5. Fallback proxy: Forward all other requests to the local port 8080
-proxy.server = (
-    "" => (
-        (
-            "host" => "127.0.0.1",
-            "port" => 8080
-        )
-    )
-)
-```
-
-```sh
-# 重启 Lighttpd
-/etc/init.d/lighttpd restart
-```
-
-![lighttpd](images/OpenWrt/lighttpd.png)
 
 </details>
 
 
 <details>
-<summary style="font-size: 1.5em; font-weight: bold;">方法二：Nginx</summary>
-
-**1.安装 Nginx** （固件已内置 Nginx，无需额外安装，并删除 Fallback proxy 后续代码）
-<details open>
-<summary>OpenWrt 25.12 及更新（apk）</summary>
+<summary style="font-size: 1.5em; font-weight: bold;">方法二：Nginx（适用于使用 Nginx 替代 uHTTPd 的固件）</summary>
 
 ```sh
-apk update
-apk add nginx
-```
-
-</details>
-
-<details>
-<summary>OpenWrt 24.10 及更早（opkg）</summary>
-
-```sh
-opkg update
-opkg install nginx
-```
-</details>
-
-**2.配置 Nginx**
-```sh
-vi /etc/nginx/conf.d/xbox.conf
-```
-
-```sh
+# 创建重定向规则
+cat > /etc/nginx/conf.d/xbox.conf <<'EOF'
 server_names_hash_bucket_size 64;
 
 server {
@@ -312,78 +266,87 @@ server {
 
     return 302 http://assets2.xboxlive.cn$request_uri;
 }
+EOF
 
-# Fallback proxy: Forward all other requests to the local port 8080
-server {
-    listen 80 default_server;
-    server_name _;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-```sh
 # 重启 Nginx
 /etc/init.d/nginx restart
 ```
 
-![nginx](images/OpenWrt/nginx.png)
-
 </details>
 
+# 检验效果
+
+分别在终端中执行对应命令：
 
 <details>
-<summary style="font-size: 1.5em; font-weight: bold;">方法三：其它服务器</summary>
-Caddy
+<summary open>PowerShell（Windows）</summary>
 
-```sh
-http://assets1.xboxlive.com, http://d1.xboxlive.com, http://xvcf1.xboxlive.com {
-        redir http://assets1.xboxlive.cn{uri}
-}
-http://assets2.xboxlive.com, http://d2.xboxlive.com, http://xvcf2.xboxlive.com {
-        redir http://assets2.xboxlive.cn{uri}
-}
-http://dlassets.xboxlive.com {
-        redir http://dlassets.xboxlive.cn{uri}
-}
-http://dlassets2.xboxlive.com {
-        redir http://dlassets2.xboxlive.cn{uri}
-}
-http://5.xb.delivery.microsoft.com, http://assets1.xboxlive.com.edgesuite.net, http://cl-glcb907925.gcdn.co, http://fg.microsoft.map.fastly.net {
-        redir http://assets2.xboxlive.cn{uri}
+```powershell
+$hosts = @(
+  "assets1.xboxlive.com"
+  "assets2.xboxlive.com"
+  "d1.xboxlive.com"
+  "d2.xboxlive.com"
+  "xvcf1.xboxlive.com"
+  "xvcf2.xboxlive.com"
+  "dlassets.xboxlive.com"
+  "dlassets2.xboxlive.com"
+  "5.xb.delivery.microsoft.com"
+  "assets1.xboxlive.com.edgesuite.net"
+  "cl-glcb907925.gcdn.co"
+  "fg.microsoft.map.fastly.net"
+)
+foreach ($hostName in $hosts) {
+  $result = & curl.exe -sS -o NUL `
+    -w "%{http_code} %{redirect_url}" `
+    "http://${hostName}/" 2>&1
+  "{0,-45} {1}" -f $hostName, ($result -join "")
 }
 ```
-
-IIS
-https://tieba.baidu.com/p/7151558145
-
 </details>
 
-
-### 检验效果
-
-分别在终端中执行对应命令，检查 HTTP 状态码和 `Location` 响应头：
+<details>
+<summary>Bash（Linux/macOS）</summary>
 
 ```sh
-# PowerShell（Windows）
-curl.exe -4 -sSI http://assets1.xboxlive.com/ | Select-String -Pattern 'HTTP/|Location:'
-
-# Bash（Linux/macOS）
-curl -4 -sSI http://assets1.xboxlive.com/ | grep -iE 'HTTP/|Location:'
+for host in \
+  assets1.xboxlive.com \
+  assets2.xboxlive.com \
+  d1.xboxlive.com \
+  d2.xboxlive.com \
+  xvcf1.xboxlive.com \
+  xvcf2.xboxlive.com \
+  dlassets.xboxlive.com \
+  dlassets2.xboxlive.com \
+  5.xb.delivery.microsoft.com \
+  assets1.xboxlive.com.edgesuite.net \
+  cl-glcb907925.gcdn.co \
+  fg.microsoft.map.fastly.net
+do
+  printf '%-45s ' "$host"
+  curl -sS -o /dev/null \
+    -w '%{http_code} %{redirect_url}\n' \
+    "http://${host}/"
+done
 ```
+</details>
+
 
 **预期输出：**
 
 ```text
-HTTP/1.1 302 Moved Temporarily
-Location: http://assets1.xboxlive.cn/
+assets1.xboxlive.com                          302 http://assets1.xboxlive.cn/
+assets2.xboxlive.com                          302 http://assets2.xboxlive.cn/
+d1.xboxlive.com                               302 http://assets1.xboxlive.cn/
+d2.xboxlive.com                               302 http://assets2.xboxlive.cn/
+xvcf1.xboxlive.com                            302 http://assets1.xboxlive.cn/
+xvcf2.xboxlive.com                            302 http://assets2.xboxlive.cn/
+dlassets.xboxlive.com                         302 http://dlassets.xboxlive.cn/
+dlassets2.xboxlive.com                        302 http://dlassets2.xboxlive.cn/
+5.xb.delivery.microsoft.com                   302 http://assets2.xboxlive.cn/
+assets1.xboxlive.com.edgesuite.net            302 http://assets2.xboxlive.cn/
+cl-glcb907925.gcdn.co                         302 http://assets2.xboxlive.cn/
+fg.microsoft.map.fastly.net                   302 http://assets2.xboxlive.cn/
 ```
 
 如果返回状态码为 `302`，且 `Location` 指向 `http://assets1.xboxlive.cn/` ，则说明重定向配置已生效。
