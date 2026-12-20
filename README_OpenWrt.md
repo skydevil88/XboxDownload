@@ -1,4 +1,4 @@
-# OpenWrt 实现下载链接自动跳转，使用国内 CDN 加速下载
+# OpenWrt 实现 Xbox 游戏下载链接自动跳转以使用国内 CDN 加速
 提速原理请参考 PC [Xbox下载助手](https://github.com/skydevil88/XboxDownload "Xbox下载助手")，同时支持PC微软商店加速。
 支持 Docker 路由器(小米、TP-LINK 等部分型号)、NAS 也可以通过 Docker 使用 macvlan 创建独立 ip 安装 Nginx 实现跳转国内下载。
 
