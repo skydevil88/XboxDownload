@@ -4,7 +4,7 @@
 
 以下教程里面的 `192.168.1.1` 替换为您的 OpenWrt 路由器的 ip 地址
 
-# 前期准备
+# 一、前期准备
 **1. Xbox 使用此方法时，需要关闭路由器的 IPv6 功能，以防 Xbox 优先使用外部 IPv6 DNS，绕过本地 IPv4 DNS 设置。**
 如果有其它设备需要用到 IPv6，也可以通过以下规则设置，仅屏蔽 Xbox 的 IPv6。
 
@@ -133,7 +133,7 @@ address=/fg.microsoft.map.fastly.net/192.168.1.1
 ![主机名映射](images/OpenWrt/hostnames.png)
 
 
-# 修改 Web 服务器配置
+# 二、修改 Web 服务器配置
 <details>
 <summary style="font-size: 1.5em; font-weight: bold;">方法一：uHTTPd（OpenWrt 默认 Web 服务器）</summary>
 
@@ -288,7 +288,7 @@ EOF
 
 </details>
 
-# 检验效果
+# 三、检验效果
 
 分别在终端中执行对应命令：
 
