@@ -368,7 +368,9 @@ cl-glcb907925.gcdn.co                         192.168.1.1 302 http://assets2.xbo
 fg.microsoft.map.fastly.net                   192.168.1.1 302 http://assets2.xboxlive.cn/
 ```
 
-如果返回状态码为 `302`，且 `Location` 指向 `http://assets1.xboxlive.cn/` ，则说明重定向配置已生效。
+如果返回的服务器 IP 为 `192.168.1.1`、HTTP 状态码为 `302`，且重定向目标地址（`Location`）指向预期的国内 CDN 域名（如 `http://assets1.xboxlive.cn/`），则说明请求已到达本地重定向服务，且重定向配置已生效。
+
+其中，服务器 IP 表示实际建立 HTTP 连接的对端地址；`302` 表示服务器要求客户端临时重定向；`Location` 表示重定向的目标地址。
 
 
 # 相关项目
