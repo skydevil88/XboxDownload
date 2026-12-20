@@ -17,8 +17,9 @@ mkdir -p /usr/share/nftables.d/chain-pre/input
 
 # 写入 IPv6 拦截规则
 # 多台 Xbox：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
-cat > /usr/share/nftables.d/chain-pre/input/30-block-xbox-icmpv6.nft <<'EOF'
+cat > /usr/share/nftables.d/chain-pre/input/1-block-xbox-icmpv6.nft <<'EOF'
 ether saddr AA:BB:CC:DD:EE:FF meta l4proto ipv6-icmp drop
+ether saddr F0:6E:0B:8E:96:09 meta l4proto udp udp dport 547 drop
 EOF
 
 # 重启防火墙使规则生效
