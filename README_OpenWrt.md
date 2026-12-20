@@ -5,7 +5,7 @@
 以下教程里面的 `192.168.1.1` 替换为您的 OpenWrt 路由器的 ip 地址
 
 # 一、前期准备
-**1. Xbox 使用此方法时，需要关闭路由器的 IPv6 功能，以防 Xbox 优先使用外部 IPv6 DNS，绕过本地 IPv4 DNS 设置。**
+**1.1 Xbox 使用此方法时，需要关闭路由器的 IPv6 功能，以防 Xbox 优先使用外部 IPv6 DNS，绕过本地 IPv4 DNS 设置。**
 如果有其它设备需要用到 IPv6，也可以通过以下规则设置，仅屏蔽 Xbox 的 IPv6。
 
 <details>
@@ -39,7 +39,7 @@ ip6tables -I INPUT -p icmpv6 -m mac --mac-source AA:BB:CC:DD:EE:FF -j DROP
 
 ![Disable IPv6](images/OpenWrt/ipv6.png)
 
-**2. 禁止 Xbox 使用 DNS SRV 获取备用 CDN 绕过规则。**(可选，后面有兜底跳转国内 CDN)
+**1.2 禁止 Xbox 使用 DNS SRV 获取备用 CDN 绕过规则。**(可选，后面有兜底跳转国内 CDN)
 
 Xbox 下载过程中会额外查询 assets-srvs-net.trafficmanager.net ，通过 DNS SRV 记录获取备用 CDN 导致加速规则失效。
 
@@ -61,7 +61,7 @@ dig SRV assets-srvs-net.trafficmanager.net
 ![DNS SRV](images/OpenWrt/srv.png)
 
 
-**3. 添加下载域名映射。**
+**1.3 添加下载域名映射。**
 
 在 LuCI 中进入「网络 → DNS → DNS 记录 → 主机名映射」
 ```
@@ -135,7 +135,7 @@ address=/fg.microsoft.map.fastly.net/192.168.1.1
 
 # 二、修改 Web 服务器配置
 <details>
-<summary style="font-size: 1.5em; font-weight: bold;">方法一：uHTTPd（OpenWrt 默认 Web 服务器）</summary>
+<summary style="font-size: 1.5em; font-weight: bold;">2.1 uHTTPd 配置（OpenWrt 默认 Web 服务器）</summary>
 
 ```sh
 # 创建目录
@@ -215,7 +215,7 @@ uci commit uhttpd
 
 
 <details>
-<summary style="font-size: 1.5em; font-weight: bold;">方法二：Nginx（适用于使用 Nginx 替代 uHTTPd 的固件）</summary>
+<summary style="font-size: 1.5em; font-weight: bold;">2.1 Nginx 配置（适用于使用 Nginx 替代 uHTTPd 的固件）</summary>
 
 ```sh
 # 创建重定向规则
