@@ -207,7 +207,7 @@ EOF
 uci set uhttpd.main.json_script='/etc/uhttpd/xbox-redirect.json'
 uci commit uhttpd
 
-# 重启 Lighttpd
+# 重启 uHTTPd
 /etc/init.d/uhttpd restart
 ```
 
