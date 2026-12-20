@@ -219,7 +219,7 @@ uci commit uhttpd
 
 ```sh
 # 创建重定向规则
-cat > /etc/nginx/conf.d/xbox.conf <<'EOF'
+cat > /etc/nginx/conf.d/xbox-redirect.conf <<'EOF'
 server_names_hash_bucket_size 64;
 
 server {
