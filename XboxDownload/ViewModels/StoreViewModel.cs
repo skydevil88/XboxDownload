@@ -1083,10 +1083,10 @@ public partial class StoreViewModel : ObservableObject
         switch (parameter)
         {
             case "Cn":
-                {
-                    url = url.Replace("assets1.xboxlive.com", "assets2.xboxlive.cn");
-                    break;
-                }
+            {
+                url = url.Contains("assets1.xboxlive.com") ? url.Replace("assets1.xboxlive.com", "assets2.xboxlive.cn") : url.Replace(".xboxlive.com", ".xboxlive.cn");
+                break;
+            }
             case "Azure":
                 {
                     var result = UrlPatternRegex().Match(url);
