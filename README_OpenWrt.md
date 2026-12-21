@@ -107,8 +107,8 @@ tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
 vi /etc/dnsmasq.conf
 ```
 
+添加以下内容，其余三组域名建议在网页管理界面中设置，方便后续更换 IP
 ```text
-# 添加以下内容，其余三组域名建议在网页管理界面中设置，方便后续更换 IP
 address=/assets1.xboxlive.com/192.168.1.1
 address=/assets2.xboxlive.com/192.168.1.1
 address=/d1.xboxlive.com/192.168.1.1
