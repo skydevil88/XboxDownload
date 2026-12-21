@@ -474,7 +474,7 @@ public partial class StoreViewModel : ObservableObject
             Category = properties.Category;
             var marketProperties = product.MarketProperties;
             if (marketProperties is [{ OriginalReleaseDate.Year: < 3000 }, ..])
-                OriginalReleaseDate = marketProperties[0].OriginalReleaseDate.ToLocalTime().ToString("d");
+                OriginalReleaseDate = marketProperties[0].OriginalReleaseDate.ToLocalTime().ToString("d", CultureInfo.InvariantCulture);
             Description = localizedPropertie[0].ProductDescription;
 
             var tasks = new List<Task>();
@@ -489,7 +489,7 @@ public partial class StoreViewModel : ObservableObject
                     var allLanguages = packages
                         .SelectMany(p => p.Languages)
                         .Distinct()
-                        .OrderBy(l => l);
+                        .OrderBy(l => l, StringComparer.Ordinal);
                     GameLanguages = string.Join(", ", allLanguages);
 
                     List<PlatformDownloadItem> platformDownloadList = [];
@@ -710,7 +710,7 @@ public partial class StoreViewModel : ObservableObject
                             {
                                 var result = ExpireLinkRegex().Match(appData.Url);
                                 var display = result.Success
-                                    ? $"{platformDownload.FileName} ({string.Format(ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
+                                    ? $"{platformDownload.FileName} ({string.Format(CultureInfo.InvariantCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
                                     : platformDownload.FileName;
 
                                 platformDownload.Url = appData.Url;
@@ -744,7 +744,7 @@ public partial class StoreViewModel : ObservableObject
 
                     Price = $"{currencyCode}: {listPrice1:N2}";
                     if (listPrice < msrp)
-                        Price += $" ({string.Format(ResourceHelper.GetString("Store.Discounted"), msrp.ToString("N2"), ((1 - listPrice / msrp) * 100).ToString("N0"))})";
+                        Price += $" ({string.Format(ResourceHelper.GetString("Store.Discounted"), msrp.ToString("N2", CultureInfo.InvariantCulture), ((1 - listPrice / msrp) * 100).ToString("N0", CultureInfo.InvariantCulture))})";
 
                     if (currencyCode != UseCurrencyCode)
                     {
@@ -957,7 +957,7 @@ public partial class StoreViewModel : ObservableObject
                 var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
                 var result = ExpireLinkRegex().Match(data.Url);
                 var display = result.Success
-                    ? $"{filename} ({string.Format(ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
+                    ? $"{filename} ({string.Format(CultureInfo.InvariantCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
                     : filename;
 
                 platformDownload.Url = data.Url;
@@ -1025,7 +1025,7 @@ public partial class StoreViewModel : ObservableObject
                 }
             }
             if (platformDownloadList.Count > 0)
-                PlatformDownloadInfo.AddRange(platformDownloadList.OrderBy(p => p.Display));
+                PlatformDownloadInfo.AddRange(platformDownloadList.OrderBy(p => p.Display, StringComparer.Ordinal));
         }
     }
 
@@ -1084,7 +1084,7 @@ public partial class StoreViewModel : ObservableObject
         {
             case "Cn":
                 {
-                    url = url.Replace(".xboxlive.com", ".xboxlive.cn");
+                    url = url.Replace("assets1.xboxlive.com", "assets2.xboxlive.cn");
                     break;
                 }
             case "Azure":
