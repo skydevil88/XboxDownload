@@ -62,9 +62,9 @@ dig SRV assets-srvs-net.trafficmanager.net
 
 **1.3 添加下载域名映射。**
 
-在 LuCI 中进入「网络 → DNS → DNS 记录 → 主机名映射」(192.168.1.1 替换为您的 OpenWrt 路由器的 ip 地址)
+在 LuCI 中进入「网络 → DNS → DNS 记录 → 主机名映射」。
 ```
-# 需要跳转国内 CDN 下载域名
+# 需要跳转国内 CDN 下载域名，请将 192.168.1.1 替换为您的 OpenWrt 路由器的实际 IP 地址
 assets1.xboxlive.com			192.168.1.1
 assets2.xboxlive.com			192.168.1.1
 d1.xboxlive.com				192.168.1.1
@@ -106,8 +106,9 @@ tlu.dl.delivery.mp.microsoft.com    xxx.xxx.xxx.xxx
 vi /etc/dnsmasq.conf
 ```
 
-添加以下内容，其余三组域名建议在网页管理界面中设置，方便后续更换 IP 。(192.168.1.1 替换为您的 OpenWrt 路由器的 ip 地址)
+添加以下内容，其余三组域名建议通过 LuCI 网页管理界面进行设置，方便后续修改或更换 IP 地址。
 ```text
+# Please replace 192.168.1.1 with the actual IP address of your OpenWrt router.
 address=/assets1.xboxlive.com/192.168.1.1
 address=/assets2.xboxlive.com/192.168.1.1
 address=/d1.xboxlive.com/192.168.1.1
