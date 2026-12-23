@@ -100,43 +100,6 @@ Xbox外置移动硬盘接到PC上，然后在下载助手转换成PC模式，可
 [OpenWrt 实现 Xbox 游戏下载自动重定向至国内 CDN](https://github.com/skydevil88/XboxDownload/blob/master/README_OpenWrt.md)
 
 
-其它路由器如果支持改Hosts，可以分别把 com 和cn 下载域名测速后找出最快IP写进Hosts 中，不管Xbox使用那个域名下载都能加速。
-
-CN域名（可以使用Akamai IP，对于CDN没有缓存的老游戏、冷门游戏可能效果更佳）
-```
-#第一组，主下载域名（PC主机共用）
-address=/assets1.xboxlive.cn/cn IP 或者 Akamai IP
-address=/assets2.xboxlive.cn/cn IP 或者 Akamai IP
-address=/d1.xboxlive.cn/cn IP 或者 Akamai IP
-address=/d2.xboxlive.cn/cn IP 或者 Akamai IP
-
-#第二组，XboxOne部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
-address=/dlassets.xboxlive.cn/cn IP 或者 Akamai IP
-address=/dlassets2.xboxlive.cn/cn IP 或者 Akamai IP
-
-#第三组，应用和部分PC游戏使用此域名下载
-#Xbox APP提示“此游戏不支持安装到特定文件夹。它将与其他Windows应用一起安装。”, 这些都是使用应用下载域名
-address=/dl.delivery.mp.microsoft.com/cn IP 或者 Akamai IP
-address=/tlu.dl.delivery.mp.microsoft.com /cn IP 或者 Akamai IP
-```
-COM域名（不能使用cn IP）
-```
-address=/assets1.xboxlive.com/Akamai IP
-address=/assets2.xboxlive.com/Akamai IP
-address=/xvcf1.xboxlive.com/Akamai IP
-address=/xvcf2.xboxlive.com/Akamai IP
-address=/d1.xboxlive.com/Akamai IP
-address=/d2.xboxlive.com/Akamai IP
-address=/dlassets.xboxlive.com/Akamai IP
-address=/dlassets2.xboxlive.com/Akamai IP
-
-# SRV 调度下载域名，2026-11 新增
-address=/5.xb.delivery.microsoft.com/0.0.0.0
-address=/assets1.xboxlive.com.edgesuite.net/0.0.0.0
-address=/cl-glcb907925.gcdn.co/0.0.0.0
-address=/fg.microsoft.map.fastly.net/0.0.0.0
-```
-
 关于
 ---
 ![About](images/About.png)
