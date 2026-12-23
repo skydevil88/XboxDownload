@@ -84,7 +84,7 @@ fg.microsoft.map.fastly.net		192.168.1.1
 # 以下三组可以不加，不加使用上游 DNS 自动解释，系统只负责跳转国内 CDN
 # 可使用下载助手进行测速，筛选出速度最快的 IP。不要使用 IPv6 地址，但允许使用 Akamai 的 IP 地址。
 
-# 第一组（cn1），主下载域名
+# 第一组（cn1），主下载域名。 assets1 和 assets2 可分别配置不同的 IP。当第一组 IP 不可用时，Xbox 会自动尝试使用备用域名进行下载。
 assets1.xboxlive.cn			xxx.xxx.xxx.xxx
 assets2.xboxlive.cn			xxx.xxx.xxx.xxx
 d1.xboxlive.cn				xxx.xxx.xxx.xxx
