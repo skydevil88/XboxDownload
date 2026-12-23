@@ -84,19 +84,19 @@ fg.microsoft.map.fastly.net		192.168.1.1
 # 以下三组可以不加，不加使用上游 DNS 自动解释，系统只负责跳转国内 CDN
 # 可使用下载助手进行测速，筛选出速度最快的 IP。不要使用 IPv6 地址，但允许使用 Akamai 的 IP 地址。
 
-# 第一组（cn1），主下载域名。 assets1 和 assets2 可分别配置不同的 IP。当首个 IP 失效时，Xbox 会自动尝试下一个域名。
-assets1.xboxlive.cn			xxx.xxx.xxx.xxx
-assets2.xboxlive.cn			xxx.xxx.xxx.xxx
-d1.xboxlive.cn				xxx.xxx.xxx.xxx
-d2.xboxlive.cn				xxx.xxx.xxx.xxx
+# 第一组（cn1）：主要游戏下载域名组。assets1 和 assets2 可分别配置不同的 IP。当首个 IP 失效时，Xbox 会自动尝试下一个域名。
+assets1.xboxlive.cn                  xxx.xxx.xxx.xxx
+assets2.xboxlive.cn                  xxx.xxx.xxx.xxx
+d1.xboxlive.cn                       xxx.xxx.xxx.xxx
+d2.xboxlive.cn                       xxx.xxx.xxx.xxx
 
-# 第二组（cn2），XboxOne 部分老游戏下载域名，PC、主机新游戏都不再使用此域名。
-dlassets.xboxlive.cn			xxx.xxx.xxx.xxx
-dlassets2.xboxlive.cn			xxx.xxx.xxx.xxx
+# 第二组（cn2）：Xbox One 部分老游戏使用的下载域名组，目前的新款 PC 和主机游戏已不再使用此组域名。可分别配置不同的 IP，备用机制同上。
+dlassets.xboxlive.cn                 xxx.xxx.xxx.xxx
+dlassets2.xboxlive.cn                xxx.xxx.xxx.xxx
 
-# 第三组（应用下载），商店应用和部分 PC 游戏使用此域名下载
-dl.delivery.mp.microsoft.com		xxx.xxx.xxx.xxx
-tlu.dl.delivery.mp.microsoft.com	xxx.xxx.xxx.xxx
+# 第三组（应用下载）：商店应用和部分 PC 游戏使用此组域名下载。此组域名无需分别配置不同的 IP。
+dl.delivery.mp.microsoft.com        xxx.xxx.xxx.xxx
+tlu.dl.delivery.mp.microsoft.com    xxx.xxx.xxx.xxx
 ```
 
 <details>
