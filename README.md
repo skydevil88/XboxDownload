@@ -97,8 +97,7 @@ Xbox外置移动硬盘接到PC上，然后在下载助手转换成PC模式，可
 
 3.不想开电脑下载
 ---
-OpenWrt 安装 Lighttpd 或者 Nginx，使用URL重写跳转国内CDN服务器加速下载
-https://github.com/skydevil88/XboxDownload/blob/master/README_OpenWrt.md
+[OpenWrt 实现 Xbox 游戏下载自动重定向至国内 CDN](https://github.com/skydevil88/XboxDownload/blob/master/README_OpenWrt.md)
 
 
 其它路由器如果支持改Hosts，可以分别把 com 和cn 下载域名测速后找出最快IP写进Hosts 中，不管Xbox使用那个域名下载都能加速。
@@ -130,6 +129,12 @@ address=/d1.xboxlive.com/Akamai IP
 address=/d2.xboxlive.com/Akamai IP
 address=/dlassets.xboxlive.com/Akamai IP
 address=/dlassets2.xboxlive.com/Akamai IP
+
+# SRV 调度下载域名，2026-11 新增
+address=/5.xb.delivery.microsoft.com/0.0.0.0
+address=/assets1.xboxlive.com.edgesuite.net/0.0.0.0
+address=/cl-glcb907925.gcdn.co/0.0.0.0
+address=/fg.microsoft.map.fastly.net/0.0.0.0
 ```
 
 关于
