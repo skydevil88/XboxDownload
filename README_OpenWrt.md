@@ -94,7 +94,7 @@ d2.xboxlive.cn                       xxx.xxx.xxx.xxx
 dlassets.xboxlive.cn                 xxx.xxx.xxx.xxx
 dlassets2.xboxlive.cn                xxx.xxx.xxx.xxx
 
-# 第三组（应用下载）：商店应用和部分 PC 游戏使用此组域名下载。此组域名无需分别配置不同的 IP。
+# 第三组（应用下载）：用于下载商店应用和部分 PC 游戏，组内域名无需分别配置不同的 IP。
 dl.delivery.mp.microsoft.com        xxx.xxx.xxx.xxx
 tlu.dl.delivery.mp.microsoft.com    xxx.xxx.xxx.xxx
 ```
