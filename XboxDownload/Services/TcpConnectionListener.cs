@@ -449,27 +449,27 @@ public partial class TcpConnectionListener(ServiceViewModel serviceViewModel)
                             var newHost = string.Empty;
                             switch (host)
                             {
-                                case "xvcf1.xboxlive.com":
                                 case "assets1.xboxlive.com":
                                 case "d1.xboxlive.com":
+                                case "xvcf1.xboxlive.com":
                                     if (App.Settings.IsXboxGameDownloadLinksShown)
                                     {
                                         redirect = true;
                                         newHost = DnsConnectionListener.Ipv4ServiceMapBackup.IsEmpty && ((_isSimplifiedChinese && string.IsNullOrWhiteSpace(App.Settings.XboxGlobalIp)) || App.Settings.XboxGlobalIp == App.Settings.LocalIp)
-                                            ? "assets2.xboxlive.cn"
-                                            : "assets2.xboxlive.com";
+                                            ? serviceViewModel.IsFastestAkamaiIpReady ? "d2.xboxlive.cn" : "assets2.xboxlive.cn"
+                                            : serviceViewModel.IsFastestAkamaiIpReady ? "d2.xboxlive.com" : "assets2.xboxlive.com";
                                     }
                                     else if (_isSimplifiedChinese)
                                     {
                                         redirect = true;
-                                        newHost = "assets1.xboxlive.cn";
+                                        newHost = serviceViewModel.IsFastestAkamaiIpReady ? "d1.xboxlive.cn" : "assets1.xboxlive.cn";
                                     }
                                     if (_gameFilePaths.TryAdd(tmpPath, string.Empty))
                                         _ = UpdateGameUrl(host, tmpPath);
                                     break;
-                                case "xvcf2.xboxlive.com":
                                 case "assets2.xboxlive.com":
                                 case "d2.xboxlive.com":
+                                case "xvcf2.xboxlive.com":
                                     redirect = true;
                                     newHost = "assets2.xboxlive.cn";
                                     if (_gameFilePaths.TryAdd(tmpPath, string.Empty))

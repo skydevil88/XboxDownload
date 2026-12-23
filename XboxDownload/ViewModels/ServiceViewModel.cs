@@ -192,6 +192,14 @@ public partial class ServiceViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsFastestAkamaiIp { get; set; }
 
+    private volatile bool _isFastestAkamaiIpReady;
+    internal bool IsFastestAkamaiIpReady => _isFastestAkamaiIpReady;
+
+    partial void OnIsFastestAkamaiIpChanged(bool value)
+    {
+        _isFastestAkamaiIpReady = false;
+    }
+
     partial void OnIsDoHEnabledChanged(bool value)
     {
         if (!value) return;
@@ -485,6 +493,7 @@ public partial class ServiceViewModel : ObservableObject
         if (!IsListening) return;
         if (IsFastestAkamaiIp)
         {
+            _isFastestAkamaiIpReady = false;
             var filePath = PathHelper.GetResourceFilePath("IP.AkamaiV2.txt");
             var fi = new FileInfo(filePath);
             if (!fi.Exists || fi.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-7))
@@ -526,7 +535,7 @@ public partial class ServiceViewModel : ObservableObject
             _backupIps.TryAdd("BattleIp", BattleIp);
 
             var bestIp = await SpeedTestService.FindFastestOrBestAkamaiIpAsync(items, ListeningToken);
-            if (IsListening)
+            if (IsListening && IsFastestAkamaiIp)
             {
                 if (bestIp != null)
                 {
@@ -534,6 +543,7 @@ public partial class ServiceViewModel : ObservableObject
                     DnsConnectionListener.ApplyAkamaiIpOverride(bestIp.Ip);
                     await DnsConnectionListener.LoadHostAndAkamaiMapAsync(bestIp.Ip);
                     await HostsHelper.ApplySystemHostsAsync(true);
+                    _isFastestAkamaiIpReady = true;
                     AddLog(ResourceHelper.GetString("Service.Service.NoticeTitle"), $"{ResourceHelper.GetString("Service.Service.FastestAkamaiIp")} -> {bestIp.Ip} ({bestIp.Location})", "System");
                 }
                 else
@@ -638,12 +648,8 @@ public partial class ServiceViewModel : ObservableObject
         IsXboxGameDownloadLinksShown = IsHttpServiceEnabled = true;
     }
 
-    private Bitmap? _statusImage;
-    public Bitmap? StatusImage
-    {
-        get => _statusImage;
-        set => SetProperty(ref _statusImage, value);
-    }
+    [ObservableProperty]
+    public partial Bitmap? StatusImage { get; set; }
 
     private readonly ConcurrentDictionary<string, Bitmap> _imageCache = new();
 
