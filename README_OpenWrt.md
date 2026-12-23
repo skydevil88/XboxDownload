@@ -64,7 +64,8 @@ dig SRV assets-srvs-net.trafficmanager.net
 
 在 LuCI 中进入「网络 → DNS → DNS 记录 → 主机名映射」。
 ```
-# 需要跳转国内 CDN 下载域名，请将 192.168.1.1 替换为您的 OpenWrt 路由器的实际 IP 地址。
+# 需要跳转国内 CDN 下载域名。
+# 请将 192.168.1.1 替换为您的 OpenWrt 路由器的实际 IP 地址。
 assets1.xboxlive.com			192.168.1.1
 assets2.xboxlive.com			192.168.1.1
 d1.xboxlive.com				192.168.1.1
