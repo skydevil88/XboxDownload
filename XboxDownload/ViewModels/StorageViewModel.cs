@@ -286,7 +286,7 @@ public partial class StorageViewModel : ObservableObject
 
         FilePath = FileTimeCreated = DriveSize = ContentId = ProductId = ProductId2 = BuildId = PackageVersion = string.Empty;
         IsProductId2 = IsRename = false;
-        Dictionary<string, string> headers = new() { { "Range", "bytes=0-4095" } };
+        Dictionary<string, string> headers = new() { { "User-Agent", "" }, { "Range", "bytes=0-4095" } };
         using var response = await HttpClientHelper.SendRequestAsync(DownloadUrl, headers: headers);
         if (response is { IsSuccessStatusCode: true })
         {
