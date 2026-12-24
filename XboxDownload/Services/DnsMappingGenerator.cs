@@ -17,8 +17,8 @@ public static class DnsMappingGenerator
             "Xbox Global",
             [
                 "assets1.xboxlive.com", "assets2.xboxlive.com",
-                "xvcf1.xboxlive.com", "xvcf2.xboxlive.com",
                 "d1.xboxlive.com", "d2.xboxlive.com",
+                "xvcf1.xboxlive.com", "xvcf2.xboxlive.com",
                 "dlassets.xboxlive.com", "dlassets2.xboxlive.com"
             ],
             [

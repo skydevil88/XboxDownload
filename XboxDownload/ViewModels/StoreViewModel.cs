@@ -474,7 +474,7 @@ public partial class StoreViewModel : ObservableObject
             Category = properties.Category;
             var marketProperties = product.MarketProperties;
             if (marketProperties is [{ OriginalReleaseDate.Year: < 3000 }, ..])
-                OriginalReleaseDate = marketProperties[0].OriginalReleaseDate.ToLocalTime().ToString("d", CultureInfo.InvariantCulture);
+                OriginalReleaseDate = marketProperties[0].OriginalReleaseDate.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
             Description = localizedPropertie[0].ProductDescription;
 
             var tasks = new List<Task>();
@@ -710,7 +710,7 @@ public partial class StoreViewModel : ObservableObject
                             {
                                 var result = ExpireLinkRegex().Match(appData.Url);
                                 var display = result.Success
-                                    ? $"{platformDownload.FileName} ({string.Format(CultureInfo.InvariantCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
+                                    ? $"{platformDownload.FileName} ({string.Format(CultureInfo.CurrentCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
                                     : platformDownload.FileName;
 
                                 platformDownload.Url = appData.Url;
@@ -744,7 +744,7 @@ public partial class StoreViewModel : ObservableObject
 
                     Price = $"{currencyCode}: {listPrice1:N2}";
                     if (listPrice < msrp)
-                        Price += $" ({string.Format(ResourceHelper.GetString("Store.Discounted"), msrp.ToString("N2", CultureInfo.InvariantCulture), ((1 - listPrice / msrp) * 100).ToString("N0", CultureInfo.InvariantCulture))})";
+                        Price += $" ({string.Format(ResourceHelper.GetString("Store.Discounted"), msrp.ToString("N2", CultureInfo.CurrentCulture), ((1 - listPrice / msrp) * 100).ToString("N0", CultureInfo.CurrentCulture))})";
 
                     if (currencyCode != UseCurrencyCode)
                     {
@@ -957,7 +957,7 @@ public partial class StoreViewModel : ObservableObject
                 var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
                 var result = ExpireLinkRegex().Match(data.Url);
                 var display = result.Success
-                    ? $"{filename} ({string.Format(CultureInfo.InvariantCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
+                    ? $"{filename} ({string.Format(CultureInfo.CurrentCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
                     : filename;
 
                 platformDownload.Url = data.Url;

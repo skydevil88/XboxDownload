@@ -24,7 +24,7 @@ public static class ResourceHelper
         {
             return value switch
             {
-                IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+                IFormattable formattable => formattable.ToString(null, CultureInfo.CurrentCulture),
                 _ => value?.ToString() ?? fallback ?? key
             };
         }

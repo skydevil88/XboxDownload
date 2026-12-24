@@ -110,9 +110,9 @@ public partial class ServiceViewModel : ObservableObject
 
         var sb = new StringBuilder();
         AppendLimit("DownBackLimitBpsProvider", "DownBackLimitBps", "Service.Service.BackgroundLimit",
-            v => $"{Math.Round(double.Parse(v, CultureInfo.InvariantCulture) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
+            v => $"{Math.Round(double.Parse(v, CultureInfo.CurrentCulture) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
         AppendLimit("DownloadForegroundLimitBpsProvider", "DownloadForegroundLimitBps", "Service.Service.ForegroundLimit",
-            v => $"{Math.Round(double.Parse(v, CultureInfo.InvariantCulture) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
+            v => $"{Math.Round(double.Parse(v, CultureInfo.CurrentCulture) / 131072, 1, MidpointRounding.AwayFromZero)}Mbps");
         AppendLimit("DownBackLimitPctProvider", "DownBackLimitPct", "Service.Service.BackgroundLimit",
             v => $"{v}%");
         AppendLimit("DownloadForegroundLimitPctProvider", "DownloadForegroundLimitPct", "Service.Service.ForegroundLimit",
