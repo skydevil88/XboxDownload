@@ -374,7 +374,3 @@ fg.microsoft.map.fastly.net                   192.168.1.1 302 http://assets2.xbo
 其中，服务器 IP 表示实际建立 HTTP 连接的对端地址；`302` 表示服务器要求客户端临时重定向；`Location` 表示重定向的目标地址。
 
 
-# 相关项目
-- **[kamingchan/XboxDownloadOpenWrt](https://github.com/kamingchan/XboxDownloadOpenWrt)**：OpenWrt 路由器 Xbox 下载加速插件
-- **[VictorTran1023/openwrt-xbox-fullspeed-kit](https://github.com/VictorTran1023/openwrt-xbox-fullspeed-kit)**：OpenWrt 透明代理环境下的 Xbox 满速下载与分流套件
-- **[Zachery-Liu/luci-app-xboxdownload-openwrt](https://github.com/Zachery-Liu/luci-app-xboxdownload-openwrt)**：OpenWrt 的 Xbox 下载加速 LuCI 插件
