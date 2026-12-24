@@ -273,13 +273,13 @@
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Hint">High-speed IP addresses filtered from Akamai's IP list, tested in mainland China.</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Display">3. Akamai (IPv6)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Hint">Some game clients may not support IPv6, IPv4 is recommended.</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox game download IP (cn1)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox game download IP (CN1)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Hint">Main domain for Xbox game downloads (assets1.xboxlive.cn).</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox game download IP (cn2)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox game download IP (CN2)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Hint">Legacy domain used by some Xbox One titles (dlassets.xboxlive.cn). New PC/console games no longer use this.</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox app download IP (cn)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox app download IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxApp.Hint">Domains used for app and some PC game downloads (tlu.dl.delivery.mp.microsoft.com). The Xbox app shows: &quot;This game does not support installation to a specific folder. It will be installed alongside the rest of your Windows apps.&quot; These are all downloaded through this domain.</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation game download IP (cn)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation game download IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Ps.Hint">PlayStation game download domain (gst.prod.dl.playstation.net).</x:String>
 
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-1">Xbox Test File</x:String>

@@ -70,8 +70,8 @@
     <x:String x:Key="Service.Settings.OptionalDns">可選 DNS: 8.8.8.8</x:String>
     <x:String x:Key="Service.Settings.XboxGlobalDlIp">Xbox Global 下載 IP</x:String>
     <x:String x:Key="Service.Settings.XboxGlobalDlIpTip">留空以自動解析</x:String>
-    <x:String x:Key="Service.Settings.XboxCn1DlIp">Xbox cn1 下載 IP</x:String>
-    <x:String x:Key="Service.Settings.XboxCn2DlIp">Xbox cn2 下載 IP</x:String>
+    <x:String x:Key="Service.Settings.XboxCn1DlIp">Xbox CN1 下載 IP</x:String>
+    <x:String x:Key="Service.Settings.XboxCn2DlIp">Xbox CN2 下載 IP</x:String>
     <x:String x:Key="Service.Settings.XboxAppDlIp">微軟商店應用下載 IP</x:String>
     <x:String x:Key="Service.Settings.ShowXboxGameDownloadLinks">顯示 Xbox 遊戲下載連結</x:String>
     <x:String x:Key="Service.Settings.PsDlIp">PS 下載 IP</x:String>
@@ -125,8 +125,8 @@
     <x:String x:Key="Service.Service.NoAvailableAdapterMessage">本機 IP 不可用，請連接網路後重試。</x:String>
     <x:String x:Key="Service.Service.InvalidDnsIpMessage">輸入的上游 DNS 伺服器 IP 位址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidXboxGlobalIpMessage">輸入的 Xbox Global 下載 IP 位址不合法。</x:String>
-    <x:String x:Key="Service.Service.InvalidXboxCn1IpMessage">輸入的 Xbox cn1 下載 IP 位址不合法。</x:String>
-    <x:String x:Key="Service.Service.InvalidXboxCn2IpMessage">輸入的 Xbox cn2 下載 IP 位址不合法。</x:String>
+    <x:String x:Key="Service.Service.InvalidXboxCn1IpMessage">輸入的 Xbox CN1 下載 IP 位址不合法。</x:String>
+    <x:String x:Key="Service.Service.InvalidXboxCn2IpMessage">輸入的 Xbox CN2 下載 IP 位址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidXboxAppIpMessage">輸入的 Xbox app 下載 IP 位址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidPsIpMessage">輸入的 PS 下載 IP 位址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidNsIpMessage">輸入的 NS 下載 IP 位址不合法。</x:String>
@@ -223,8 +223,8 @@
 
     <x:String x:Key="SpeedTest.MenuItem.UseCustomIp">使用指定 IP</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxGlobal">指定 Xbox Global 下載 IP</x:String>
-    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn1">指定 Xbox cn1 下載 IP</x:String>
-    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn2">指定 Xbox cn2 下載 IP</x:String>
+    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn1">指定 Xbox CN1 下載 IP</x:String>
+    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn2">指定 Xbox CN2 下載 IP</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxApp">指定 Xbox 應用 下載 IP</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxGlobalCnApps">指定 Xbox 下載 IP (Global, CN &amp; 應用)</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForPs">指定 PlayStation 下載 IP</x:String>
@@ -273,16 +273,16 @@
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Hint">從 Akamai 的 IP 列表中篩選出來，下載速度快的 IP 位址。</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Display">3. Akamai (IPv6)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Hint">有些遊戲用戶端軟體無法相容或連接到 IPv6 類型的位址，可能需要通過 IPv4 方式訪問。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox 遊戲下載 IP (cn1)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox 遊戲下載 IP (CN1)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Hint">Xbox 遊戲下載主域名 (assets1.xboxlive.cn)</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox 遊戲下載 IP (cn2)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox 遊戲下載 IP (CN2)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Hint">XboxOne 部分老遊戲使用下載域名（dlassets.xboxlive.cn），PC、主機新遊戲都不再使用此域名。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox 應用下載 IP (cn)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox 應用下載 IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxApp.Hint">應用和部分PC遊戲下載域名 (tlu.dl.delivery.mp.microsoft.com)。&#x0a;Xbox app提示“此遊戲不支援安裝到特定資料夾，它將與其他Windows應用一起安裝”。這些都通過此域名進行下載。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation 遊戲下載 IP (cn)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation 遊戲下載 IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Ps.Hint">PlayStation 遊戲下載域名 (gst.prod.dl.playstation.net)。</x:String>
 
-    <x:String x:Key="SpeedTest.TestFile.XboxCn1-1">Xbox測試檔</x:String>
+    <x:String x:Key="SpeedTest.TestFile.XboxCn1-1">Xbox測速檔案</x:String>
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-2">光環無限(XS)</x:String>
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-3">極限競速:地平線5(PC)</x:String>
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-4">戰爭機器5(PC)</x:String>

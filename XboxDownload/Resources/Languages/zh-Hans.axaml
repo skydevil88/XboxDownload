@@ -68,10 +68,10 @@
     <x:String x:Key="Service.Settings.UpstreamDnsServer">上游 DNS 服务器</x:String>
     <x:String x:Key="Service.Settings.UpstreamDnsServerTip">公共 DNS 服务器&#x0a;114.114.114.114 (114)&#x0a;223.5.5.5 (阿里云)&#x0a;119.29.29.29 (腾讯云)&#x0a;180.76.76.76 (百度)&#x0a;202.38.64.1 (中科大)&#x0a;101.6.6.6 (清华大学)&#x0a;</x:String>
     <x:String x:Key="Service.Settings.OptionalDns">可选 DNS: 114.114.114.114</x:String>
-    <x:String x:Key="Service.Settings.XboxGlobalDlIp">Xbox com 下载 IP</x:String>
+    <x:String x:Key="Service.Settings.XboxGlobalDlIp">Xbox Global 下载 IP</x:String>
     <x:String x:Key="Service.Settings.XboxGlobalDlIpTip">留空跳转到 CN 下载</x:String>
-    <x:String x:Key="Service.Settings.XboxCn1DlIp">Xbox cn1 下载 IP</x:String>
-    <x:String x:Key="Service.Settings.XboxCn2DlIp">Xbox cn2 下载 IP</x:String>
+    <x:String x:Key="Service.Settings.XboxCn1DlIp">Xbox CN1 下载 IP</x:String>
+    <x:String x:Key="Service.Settings.XboxCn2DlIp">Xbox CN2 下载 IP</x:String>
     <x:String x:Key="Service.Settings.XboxAppDlIp">微软商店应用下载 IP</x:String>
     <x:String x:Key="Service.Settings.ShowXboxGameDownloadLinks">显示 Xbox 游戏下载链接</x:String>
     <x:String x:Key="Service.Settings.PsDlIp">PS 下载 IP</x:String>
@@ -125,8 +125,8 @@
     <x:String x:Key="Service.Service.NoAvailableAdapterMessage">本机 IP 不可用，请连接网络后重试。</x:String>
     <x:String x:Key="Service.Service.InvalidDnsIpMessage">输入的上游 DNS 服务器 IP 地址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidXboxGlobalIpMessage">输入的 Xbox com 下载 IP 地址不合法。</x:String>
-    <x:String x:Key="Service.Service.InvalidXboxCn1IpMessage">输入的 Xbox cn1 下载 IP 地址不合法。</x:String>
-    <x:String x:Key="Service.Service.InvalidXboxCn2IpMessage">输入的 Xbox cn2 下载 IP 地址不合法。</x:String>
+    <x:String x:Key="Service.Service.InvalidXboxCn1IpMessage">输入的 Xbox CN1 下载 IP 地址不合法。</x:String>
+    <x:String x:Key="Service.Service.InvalidXboxCn2IpMessage">输入的 Xbox CN2 下载 IP 地址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidXboxAppIpMessage">输入的 Xbox app 下载 IP 地址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidPsIpMessage">输入的 PS 下载 IP 地址不合法。</x:String>
     <x:String x:Key="Service.Service.InvalidNsIpMessage">输入的 NS 下载 IP 地址不合法。</x:String>
@@ -222,9 +222,9 @@
     <x:String x:Key="Service.Listening.LocalUpload">本地上传</x:String>
 
     <x:String x:Key="SpeedTest.MenuItem.UseCustomIp">使用指定 IP</x:String>
-    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxGlobal">指定 Xbox COM 下载 IP</x:String>
-    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn1">指定 Xbox cn1 下载 IP</x:String>
-    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn2">指定 Xbox cn2 下载 IP</x:String>
+    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxGlobal">指定 Xbox Global 下载 IP</x:String>
+    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn1">指定 Xbox CN1 下载 IP</x:String>
+    <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxCn2">指定 Xbox CN2 下载 IP</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxApp">指定 Xbox 应用 下载 IP</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForXboxGlobalCnApps">指定 Xbox 下载 IP (COM, CN &amp; 应用)</x:String>
     <x:String x:Key="SpeedTest.MenuItem.CustomIpForPs">指定 PlayStation 下载 IP</x:String>
@@ -273,16 +273,16 @@
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Hint">从 Akamai 的 IP 列表中筛选出来，下载速度快的 IP 地址。</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Display">3. Akamai (IPv6)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Hint">有些游戏客户端软件无法兼容或连接到 IPv6 类型的地址，可能需要通过 IPv4 方式访问。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox 游戏下载 IP (cn1)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox 游戏下载 IP (CN1)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Hint">Xbox 游戏下载主域名 (assets1.xboxlive.cn)</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox 游戏下载 IP (cn2)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox 游戏下载 IP (CN2)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Hint">XboxOne 部分老游戏使用下载域名（dlassets.xboxlive.cn），PC、主机新游戏都不再使用此域名。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox 应用下载 IP (cn)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox 应用下载 IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxApp.Hint">应用和部分PC游戏下载域名 (tlu.dl.delivery.mp.microsoft.com)。&#x0a;Xbox app提示“此游戏不支持安装到特定文件夹，它将与其他Windows应用一起安装”。这些都通过此域名进行下载。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation 游戏下载 IP (cn)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation 游戏下载 IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Ps.Hint">PlayStation 游戏下载域名 (gst.prod.dl.playstation.net)。</x:String>
 
-    <x:String x:Key="SpeedTest.TestFile.XboxCn1-1">Xbox测试文件</x:String>
+    <x:String x:Key="SpeedTest.TestFile.XboxCn1-1">Xbox测速文件</x:String>
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-2">光环无限(XS)</x:String>
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-3">极限竞速:地平线5(PC)</x:String>
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-4">战争机器5(PC)</x:String>
