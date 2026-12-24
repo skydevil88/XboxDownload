@@ -54,7 +54,6 @@ Resolve-DnsName -Name "assets-srvs-net.trafficmanager.net" -Type SRV
 # Bash (Linux/macOS)
 dig SRV assets-srvs-net.trafficmanager.net
 ```
-
 </details>
 
 ![DNS SRV](images/OpenWrt/srv.png)
@@ -128,7 +127,6 @@ address=/fg.microsoft.map.fastly.net/192.168.1.1
 # 保存配置后，重启 dnsmasq 使配置生效
 /etc/init.d/dnsmasq restart
 ```
-
 </details>
 
 ![主机名映射](images/OpenWrt/hostnames.png)
@@ -211,7 +209,6 @@ uci commit uhttpd
 # 重启 uHTTPd
 /etc/init.d/uhttpd restart
 ```
-
 </details>
 
 
@@ -288,7 +285,6 @@ EOF
 # 重启 Nginx
 /etc/init.d/nginx restart
 ```
-
 </details>
 
 # 三、检验效果
