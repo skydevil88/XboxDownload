@@ -21,13 +21,13 @@ public static class DnsMappingGenerator
                 "xvcf1.xboxlive.com", "xvcf2.xboxlive.com",
                 "dlassets.xboxlive.com", "dlassets2.xboxlive.com"
             ],
+            [],
             [
                 "5.xb.delivery.microsoft.com",
                 "assets1.xboxlive.com.edgesuite.net",
                 "cl-glcb907925.gcdn.co",
-                "fg.microsoft.map.fastly.net"
-            ],
-            []
+                "fg.microsoft.map.fastly.net"  
+            ]
         ),
         ["XboxCn1"] = (
             "Xbox CN1",

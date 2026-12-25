@@ -15,7 +15,7 @@
 mkdir -p /usr/share/nftables.d/chain-pre/input
 
 # 写入 IPv6 拦截规则
-# 多台 Xbox：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
+# 请将 AA:BB:CC:DD:EE:FF 替换为对应 Xbox 的实际 MAC 地址；每增加一台设备，添加一行规则
 cat > /usr/share/nftables.d/chain-pre/input/30-block-xbox-icmpv6.nft <<'EOF'
 ether saddr AA:BB:CC:DD:EE:FF meta l4proto ipv6-icmp drop
 EOF
@@ -31,18 +31,18 @@ EOF
 在 LuCI 中进入「网络 → 防火墙 → 自定义规则」，添加以下规则
 
 ```sh
-# 多台 Xbox：每台设备添加一行规则，并将 MAC 地址替换为对应设备的实际 MAC 地址
+# 请将 AA:BB:CC:DD:EE:FF 替换为对应 Xbox 的实际 MAC 地址；每增加一台设备，添加一行规则
 ip6tables -I INPUT -p icmpv6 -m mac --mac-source AA:BB:CC:DD:EE:FF -j DROP
 ```
 </details>
 
 ![Disable IPv6](images/OpenWrt/ipv6.png)
 
-**1.2 禁止 Xbox 使用 DNS SRV 获取备用 CDN 绕过规则。**(可选，后面有兜底跳转国内 CDN)
+**1.2 禁止 Xbox 使用 DNS SRV 获取备用 CDN 绕过规则。**(可选，后面有兜底屏蔽)
 
 Xbox 下载过程中会额外查询 assets-srvs-net.trafficmanager.net ，通过 DNS SRV 记录获取备用 CDN 导致加速规则失效。
 
-在 LuCI 中进入「网络 → DNS → DNS 记录 → SRV」，SRV 域名填入 `assets-srvs-net.trafficmanager.net`， 目标 `assets2.xboxlive.cn`，端口 `80` https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867
+在 LuCI 中进入「网络 → DNS → DNS 记录 → SRV」，SRV 域名填入 `assets-srvs-net.trafficmanager.net`， 目标 `assets1.xboxlive.cn`，端口 `80` https://github.com/skydevil88/XboxDownload/issues/156#issuecomment-6764990867
 
 <details>
 <summary>检查效果</summary>
@@ -74,11 +74,11 @@ xvcf2.xboxlive.com			192.168.1.1
 dlassets.xboxlive.com			192.168.1.1
 dlassets2.xboxlive.com			192.168.1.1
 
-# SRV 调度下载域名，2026-11 新增。
-5.xb.delivery.microsoft.com		192.168.1.1
-assets1.xboxlive.com.edgesuite.net	192.168.1.1
-cl-glcb907925.gcdn.co			192.168.1.1
-fg.microsoft.map.fastly.net		192.168.1.1
+# 屏蔽 SRV 调度下载域名（2026 年 11 月新增）
+5.xb.delivery.microsoft.com		0.0.0.0
+assets1.xboxlive.com.edgesuite.net	0.0.0.0
+cl-glcb907925.gcdn.co			0.0.0.0
+fg.microsoft.map.fastly.net		0.0.0.0
 
 # 以下三组可以不加，不加使用上游 DNS 自动解释，系统只负责跳转国内 CDN 下载。
 # 可使用下载助手进行测速，筛选出速度最快的 IP。不要使用 IPv6 地址，但允许使用 Akamai 的 IP 地址。
@@ -117,10 +117,10 @@ address=/xvcf1.xboxlive.com/192.168.1.1
 address=/xvcf2.xboxlive.com/192.168.1.1
 address=/dlassets.xboxlive.com/192.168.1.1
 address=/dlassets2.xboxlive.com/192.168.1.1
-address=/5.xb.delivery.microsoft.com/192.168.1.1
-address=/assets1.xboxlive.com.edgesuite.net/192.168.1.1
-address=/cl-glcb907925.gcdn.co/192.168.1.1
-address=/fg.microsoft.map.fastly.net/192.168.1.1
+address=/5.xb.delivery.microsoft.com/0.0.0.0
+address=/assets1.xboxlive.com.edgesuite.net/0.0.0.0
+address=/cl-glcb907925.gcdn.co/0.0.0.0
+address=/fg.microsoft.map.fastly.net/0.0.0.0
 ```
 
 ```sh
@@ -179,22 +179,6 @@ cat > /etc/uhttpd/xbox-redirect.json <<'EOF'
         "dlassets2.xboxlive.com": [
           "redirect",
           "http://dlassets2.xboxlive.cn%REQUEST_URI%"
-        ],
-        "5.xb.delivery.microsoft.com": [
-          "redirect",
-          "http://assets2.xboxlive.cn%REQUEST_URI%"
-        ],
-        "assets1.xboxlive.com.edgesuite.net": [
-          "redirect",
-          "http://assets2.xboxlive.cn%REQUEST_URI%"
-        ],
-        "cl-glcb907925.gcdn.co": [
-          "redirect",
-          "http://assets2.xboxlive.cn%REQUEST_URI%"
-        ],
-        "fg.microsoft.map.fastly.net": [
-          "redirect",
-          "http://assets2.xboxlive.cn%REQUEST_URI%"
         ]
       }
     ]
@@ -269,17 +253,6 @@ server {
 
     return 302 http://dlassets2.xboxlive.cn$request_uri;
 }
-
-server {
-    listen 80;
-    server_name
-        5.xb.delivery.microsoft.com
-        assets1.xboxlive.com.edgesuite.net
-        cl-glcb907925.gcdn.co
-        fg.microsoft.map.fastly.net;
-
-    return 302 http://assets2.xboxlive.cn$request_uri;
-}
 EOF
 
 # 重启 Nginx
@@ -304,10 +277,6 @@ $hosts = @(
   "xvcf2.xboxlive.com"
   "dlassets.xboxlive.com"
   "dlassets2.xboxlive.com"
-  "5.xb.delivery.microsoft.com"
-  "assets1.xboxlive.com.edgesuite.net"
-  "cl-glcb907925.gcdn.co"
-  "fg.microsoft.map.fastly.net"
 )
 
 foreach ($hostName in $hosts) {
@@ -333,11 +302,7 @@ for host in \
   xvcf1.xboxlive.com \
   xvcf2.xboxlive.com \
   dlassets.xboxlive.com \
-  dlassets2.xboxlive.com \
-  5.xb.delivery.microsoft.com \
-  assets1.xboxlive.com.edgesuite.net \
-  cl-glcb907925.gcdn.co \
-  fg.microsoft.map.fastly.net
+  dlassets2.xboxlive.com
 do
   printf '%-45s ' "$host"
   curl -4 -sS -o /dev/null \
@@ -359,10 +324,6 @@ xvcf1.xboxlive.com                            192.168.1.1 302 http://assets1.xbo
 xvcf2.xboxlive.com                            192.168.1.1 302 http://assets2.xboxlive.cn/
 dlassets.xboxlive.com                         192.168.1.1 302 http://dlassets.xboxlive.cn/
 dlassets2.xboxlive.com                        192.168.1.1 302 http://dlassets2.xboxlive.cn/
-5.xb.delivery.microsoft.com                   192.168.1.1 302 http://assets2.xboxlive.cn/
-assets1.xboxlive.com.edgesuite.net            192.168.1.1 302 http://assets2.xboxlive.cn/
-cl-glcb907925.gcdn.co                         192.168.1.1 302 http://assets2.xboxlive.cn/
-fg.microsoft.map.fastly.net                   192.168.1.1 302 http://assets2.xboxlive.cn/
 ```
 
 如果返回的服务器 IP 为 `192.168.1.1`、HTTP 状态码为 `302`，且重定向目标地址（`Location`）指向预期的国内 CDN 域名（如 `http://assets1.xboxlive.cn/`），则说明请求已到达本地重定向服务，且重定向配置已生效。
