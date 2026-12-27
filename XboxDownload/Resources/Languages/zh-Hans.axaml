@@ -247,7 +247,7 @@
     <x:String x:Key="SpeedTest.DataGrid.Ip">IP (右键使用，双击测速)</x:String>
     <x:String x:Key="SpeedTest.DataGrid.Location">位置</x:String>
     <x:String x:Key="SpeedTest.DataGrid.Ttl">TTL</x:String>
-    <x:String x:Key="SpeedTest.DataGrid.RoundtripTime">响应时间(ms)</x:String>
+    <x:String x:Key="SpeedTest.DataGrid.RoundtripTime">ICMP 延时(ms)</x:String>
     <x:String x:Key="SpeedTest.DataGrid.Speed">下载速度(MiB/s)</x:String>
 
     <x:String x:Key="SpeedTest.Location">运营商</x:String>
@@ -264,22 +264,21 @@
     <x:String x:Key="SpeedTest.SelectNone">取消</x:String>
     <x:String x:Key="SpeedTest.SearchLocationHint">搜索位置</x:String>
     <x:String x:Key="SpeedTest.Search">搜索</x:String>
+    <x:String x:Key="SpeedTest.IpVersion.DualStack">双栈</x:String>
 
     <x:String x:Key="SpeedTest.ImportIp.Select.Display">请选择导入 IP</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Select.Hint">请关闭加速器、代理软件再开始测速，国内IP一般只需测本省IP，可以使用搜索功能查找；下载速度换算公式：1 MiB/s = 8.388608 Mbps。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Akamai.Display">1. Akamai (NS、EA 、战网、拳头游戏、R星)</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Akamai.Hint">包括 Xbox、PS、NS、EA、战网、Epic、育碧、Riot Games、Rockstar、Spotify 等&#x0a;其它使用了 Akamai CDN 服务的域名，大部分都可以在 'CDN' 标签页自行添加来使用。</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Akamai.Display">1. Akamai (NS、EA、战网、拳头、R星)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Akamai.Hint">包括 Xbox、PS、NS、EA、战网、Epic、育碧、Riot Games、Rockstar 等&#x0a;其它使用了 Akamai CDN 服务的域名，大部分都可以在 'CDN' 标签页自行添加来使用。</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Display">2. Akamai (优选 IP)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.AkamaiV2.Hint">从 Akamai 的 IP 列表中筛选出来，下载速度快的 IP 地址。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Display">3. Akamai (IPv6)</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.AkamaiV6.Hint">有些游戏客户端软件无法兼容或连接到 IPv6 类型的地址，可能需要通过 IPv4 方式访问。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">4. Xbox 游戏下载 IP (CN1)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Display">3. Xbox 游戏下载 IP (CN1)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn1.Hint">Xbox 游戏下载主域名 (assets1.xboxlive.cn)</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">5. Xbox 游戏下载 IP (CN2)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Display">4. Xbox 游戏下载 IP (CN2)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxCn2.Hint">XboxOne 部分老游戏使用下载域名（dlassets.xboxlive.cn），PC、主机新游戏都不再使用此域名。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">6. Xbox 应用下载 IP (CN)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.XboxApp.Display">5. Xbox 应用下载 IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.XboxApp.Hint">应用和部分PC游戏下载域名 (tlu.dl.delivery.mp.microsoft.com)。&#x0a;Xbox app提示“此游戏不支持安装到特定文件夹，它将与其他Windows应用一起安装”。这些都通过此域名进行下载。</x:String>
-    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">7. PlayStation 游戏下载 IP (CN)</x:String>
+    <x:String x:Key="SpeedTest.ImportIp.Ps.Display">6. PlayStation 游戏下载 IP (CN)</x:String>
     <x:String x:Key="SpeedTest.ImportIp.Ps.Hint">PlayStation 游戏下载域名 (gst.prod.dl.playstation.net)。</x:String>
 
     <x:String x:Key="SpeedTest.TestFile.XboxCn1-1">Xbox测速文件</x:String>

@@ -25,7 +25,7 @@ public static class SpeedTestService
         [
             "http://xvcf1.xboxlive.com/Z/routing/extraextralarge.txt",
             "http://gst.prod.dl.playstation.net/networktest/get_192m",
-            "http://ctest-dl-lp1.cdn.nintendo.net/30m"
+            "http://ctest-dl.p01.lp1.ctest.srv.nintendo.net/100m"
         ];
 
         var selectedTestUri = new Uri(testUrls[Random.Shared.Next(testUrls.Length)]);
@@ -33,11 +33,10 @@ public static class SpeedTestService
             ? $"{nameof(XboxDownload)}/Nintendo NX"
             : nameof(XboxDownload);
 
-        const long totalSize = 30L * 1024 * 1024;      // 30MiB
+        const long totalSize = 100L * 1024 * 1024;     // 100MiB
         const long chunkSize = 10L * 1024 * 1024;      // 10MiB
         const long maxStart = totalSize - chunkSize;
-        var random = Random.Shared;
-        var rangeFrom = random.NextInt64(0, maxStart + 1);
+        var rangeFrom = Random.Shared.NextInt64(0, maxStart + 1);
         var rangeTo = rangeFrom + chunkSize - 1;
 
         var timeout = TimeSpan.FromSeconds(10);

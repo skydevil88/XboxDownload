@@ -248,7 +248,7 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="1" Spacing="5">
-                        <TextBox VerticalAlignment="Center" Width="140" MaxLength="16" KeyDown="OnLocationQueryKeyDown"
+                        <TextBox VerticalAlignment="Center" Width="100" MaxLength="16" KeyDown="OnLocationQueryKeyDown"
                                  Text="{Binding SearchLocation}"
                                  PlaceholderText="{DynamicResource SpeedTest.SearchLocationHint}"
                                  IsEnabled="{Binding !IsSpeedTest}"/>
@@ -256,8 +256,17 @@
                                 Content="{DynamicResource SpeedTest.Search}"
                                 IsEnabled="{Binding !IsSpeedTest}"
                                 Command="{Binding FilterByLocationCommand}"/>
-
-                        <ComboBox VerticalContentAlignment="Center" MinWidth="325"
+                        <ComboBox VerticalContentAlignment="Center" Width="75"
+                                  ItemsSource="{Binding IpVersionOptions}"
+                                  SelectedItem="{Binding SelectedIpVersionOption}"
+                                  IsEnabled="{Binding IsImportEnabled}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="speed:IpVersionOption">
+                                    <TextBlock Text="{Binding Display}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox VerticalContentAlignment="Center" MinWidth="300"
                                   IsEnabled="{Binding IsImportEnabled}"
                                   ItemsSource="{Binding ImportOptions}"
                                   SelectedItem="{Binding SelectedImportOption}">

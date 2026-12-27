@@ -5,6 +5,13 @@ namespace XboxDownload.Models.SpeedTest;
 
 public static class SpeedTestDataBuilder
 {
+    public static IEnumerable<IpVersionOption> BuildIpVersionOptions() =>
+    [
+        new IpVersionOption(0, ResourceHelper.GetString("SpeedTest.IpVersion.DualStack")),
+        new IpVersionOption(1, "IPv4"),
+        new IpVersionOption(2, "IPv6")
+    ];
+
     public static IEnumerable<LocationFilter> BuildLocationFilters() =>
     [
         new LocationFilter("ChinaTelecom", ["电信", "電信", "Telecom"], ResourceHelper.GetString("SpeedTest.ChinaTelecom")),
@@ -23,7 +30,6 @@ public static class SpeedTestDataBuilder
         new ImportOption("Select", "", ResourceHelper.GetString("SpeedTest.ImportIp.Select.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.Select.Hint")),
         new ImportOption("Akamai", "Akamai", ResourceHelper.GetString("SpeedTest.ImportIp.Akamai.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.Akamai.Hint")),
         new ImportOption("AkamaiV2", "Akamai", ResourceHelper.GetString("SpeedTest.ImportIp.AkamaiV2.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.AkamaiV2.Hint")),
-        new ImportOption("AkamaiV6", "Akamai", ResourceHelper.GetString("SpeedTest.ImportIp.AkamaiV6.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.AkamaiV6.Hint")),
         new ImportOption("XboxCn1", "XboxCn1", ResourceHelper.GetString("SpeedTest.ImportIp.XboxCn1.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.XboxCn1.Hint")),
         new ImportOption("XboxCn2", "XboxCn2", ResourceHelper.GetString("SpeedTest.ImportIp.XboxCn2.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.XboxCn2.Hint")),
         new ImportOption("XboxApp", "XboxApp", ResourceHelper.GetString("SpeedTest.ImportIp.XboxApp.Display"), ResourceHelper.GetString("SpeedTest.ImportIp.XboxApp.Hint")),
@@ -54,7 +60,7 @@ public static class SpeedTestDataBuilder
 
         new SpeedTestFile("Akamai-Xbox", "Akamai", ResourceHelper.GetString("SpeedTest.TestFile.Akamai-Xbox"), "http://xvcf1.xboxlive.com/Z/routing/extraextralarge.txt"),
         new SpeedTestFile("Akamai-Ps", "Akamai", ResourceHelper.GetString("SpeedTest.TestFile.Akamai-Ps"), "http://gst.prod.dl.playstation.net/networktest/get_192m"),
-        new SpeedTestFile("Akamai-Ns", "Akamai", ResourceHelper.GetString("SpeedTest.TestFile.Akamai-Ns"), "http://ctest-dl-lp1.cdn.nintendo.net/30m"),
+        new SpeedTestFile("Akamai-Ns", "Akamai", ResourceHelper.GetString("SpeedTest.TestFile.Akamai-Ns"), "http://ctest-dl.p01.lp1.ctest.srv.nintendo.net/100m"),
         new SpeedTestFile("Akamai-Ea", "Akamai", ResourceHelper.GetString("SpeedTest.TestFile.Akamai-Ea"), "http://origin-a.akamaihd.net/EA-Desktop-Client-Download/installer-releases/EA%20app.dmg")
     ];
 }

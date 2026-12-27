@@ -12,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Text.Json;
@@ -41,6 +42,33 @@ public partial class SpeedTestViewModel : ViewModelBase
     [ObservableProperty]
     private partial int SelectedTimeout { get; set; } = 3;
 
+    public ObservableCollection<IpVersionOption> IpVersionOptions { get; } = [.. SpeedTestDataBuilder.BuildIpVersionOptions()];
+
+    [ObservableProperty]
+    public partial IpVersionOption? SelectedIpVersionOption { get; set; }
+
+    partial void OnSelectedIpVersionOptionChanged(IpVersionOption? value)
+    {
+        if (value == null) return;
+
+        App.Settings.SpeedTestIpVersion = value.Value;
+        SettingsManager.Save(App.Settings);
+        ApplyIpVersionFilter();
+    }
+
+    public void LanguageChanged()
+    {
+        foreach (var option in IpVersionOptions)
+        {
+            option.Display = option.Value switch
+            {
+                1 => "IPv4",
+                2 => "IPv6",
+                _ => ResourceHelper.GetString("SpeedTest.IpVersion.DualStack")
+            };
+        }
+    }
+
     [ObservableProperty]
     public partial string HeaderText { get; set; }
 
@@ -61,7 +89,10 @@ public partial class SpeedTestViewModel : ViewModelBase
         ServiceViewModel = serviceViewModel;
 
         SelectedImportOption = ImportOptions.FirstOrDefault();
+        SelectedIpVersionOption = IpVersionOptions.FirstOrDefault(option => option.Value == App.Settings.SpeedTestIpVersion)
+                                  ?? IpVersionOptions.FirstOrDefault();
         HeaderText = SelectedImportOption!.Display;
+        LanguageChanged();
 
         foreach (var option in LocationFilters)
         {
@@ -84,7 +115,7 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         WatermarkText = ImportOptions.FirstOrDefault()!.Hint;
 
-        _sortSubject.Select(sortList => IpSource.Connect().Sort(GetMultiComparer(sortList))).Switch().Bind(out _ipItems).Subscribe();
+        _sortSubject.Select(sortList => IpSource.Connect().Filter(_ipVersionFilter).Sort(GetMultiComparer(sortList))).Switch().Bind(out _ipItems).Subscribe();
     }
 
     [ObservableProperty]
@@ -160,6 +191,7 @@ public partial class SpeedTestViewModel : ViewModelBase
         var content = fi.Exists ? await File.ReadAllTextAsync(fi.FullName) : string.Empty;
         var items = MatchIp().Matches(content)
             .Where(m => m.Success)
+            .Where(m => IPAddress.TryParse(m.Groups["IP"].Value, out _))
             .Select(m => new IpItem
             {
                 Ip = m.Groups["IP"].Value,
@@ -201,7 +233,6 @@ public partial class SpeedTestViewModel : ViewModelBase
                 break;
             case "Akamai":
             case "AkamaiV2":
-            case "AkamaiV6":
                 IsAkamaiVisible = IsXboxAppVisible = IsXboxSeparatorVisible = IsPsVisible = IsPsSeparatorVisible = true;
                 if (App.IsSimplifiedChinese) UploadAkamaiIpsVisible = true;
                 break;
@@ -210,6 +241,19 @@ public partial class SpeedTestViewModel : ViewModelBase
         ApplyLocationFilter();
         DownloadFileFilter(SelectedImportOption.Target);
         IsImportEnabled = true;
+    }
+
+    private static bool IsSelectedIpVersion(IPAddress ip, int selectedIpVersion) => selectedIpVersion switch
+    {
+        1 => ip.AddressFamily == AddressFamily.InterNetwork,
+        2 => ip.AddressFamily == AddressFamily.InterNetworkV6,
+        _ => true
+    };
+
+    private void ApplyIpVersionFilter()
+    {
+        var selectedIpVersion = SelectedIpVersionOption?.Value ?? 0;
+        _ipVersionFilter.OnNext(item => IPAddress.TryParse(item.Ip, out var ip) && IsSelectedIpVersion(ip, selectedIpVersion));
     }
 
     public async Task TranslationLocation(List<IpItem> items)
@@ -286,14 +330,15 @@ public partial class SpeedTestViewModel : ViewModelBase
             return;
         }
 
-        foreach (var item in IpItems)
+        var allIpItems = IpSource.Items.ToList();
+        foreach (var item in allIpItems)
         {
             var match = keywords.All(k => item.Location.Contains(k, StringComparison.OrdinalIgnoreCase));
             if (match) item.IsSelected = true;
             item.IsFilterMatched = match;
         }
 
-        if (!IpItems.Any(m => m.IsFilterMatched)) return;
+        if (!allIpItems.Any(m => m.IsFilterMatched)) return;
         ClearSort();
         ApplySort("IsFilterMatched", SortDirection.Descending);
     }
@@ -690,6 +735,8 @@ public partial class SpeedTestViewModel : ViewModelBase
     public Action? ClearSortRequested { get; set; }
 
     public readonly SourceList<IpItem> IpSource = new();
+
+    private readonly BehaviorSubject<Func<IpItem, bool>> _ipVersionFilter = new(_ => true);
 
     private readonly BehaviorSubject<List<(string Property, SortDirection Direction)>> _sortSubject = new([("Location", SortDirection.Ascending)]);
 

@@ -2,6 +2,14 @@
 
 namespace XboxDownload.Models.SpeedTest;
 
+public partial class IpVersionOption(int value, string display) : ObservableObject
+{
+    public int Value { get; } = value;
+
+    [ObservableProperty]
+    public partial string Display { get; set; } = display;
+}
+
 public partial class LocationFilter(string key, string[] keywords, string display, bool isVisible = false) : ObservableObject
 {
     public string Key { get; } = key;

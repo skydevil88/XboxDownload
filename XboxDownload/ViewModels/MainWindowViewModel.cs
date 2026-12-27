@@ -103,6 +103,8 @@ public partial class MainWindowViewModel(
             file.Display = ResourceHelper.GetString($"SpeedTest.TestFile.{file.Key}");
         }
 
+        SpeedTestViewModel.LanguageChanged();
+
         if (string.IsNullOrEmpty(SpeedTestViewModel.SelectedImportOption?.Target))
         {
             SpeedTestViewModel.IpSource.Clear();
