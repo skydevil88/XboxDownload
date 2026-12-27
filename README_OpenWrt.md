@@ -331,3 +331,5 @@ dlassets2.xboxlive.com                        192.168.1.1 302 http://dlassets2.x
 其中，服务器 IP 表示实际建立 HTTP 连接的对端地址；`302` 表示服务器要求客户端临时重定向；`Location` 表示重定向的目标地址。
 
 
+# 相关项目
+- **[Zachery-Liu/luci-app-xboxdownload-openwrt](https://github.com/Zachery-Liu/luci-app-xboxdownload-openwrt)**：OpenWrt 的 Xbox 下载加速 LuCI 插件
