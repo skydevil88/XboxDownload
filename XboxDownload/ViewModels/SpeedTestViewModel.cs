@@ -360,6 +360,8 @@ public partial class SpeedTestViewModel : ViewModelBase
     [RelayCommand]
     private void ApplyLocationFilter(string? region = null)
     {
+        var allIpItems = IpSource.Items;
+
         // 全量刷新：region 为 null 或空
         if (string.IsNullOrEmpty(region))
         {
@@ -372,7 +374,7 @@ public partial class SpeedTestViewModel : ViewModelBase
                 ? LocationFilters.Where(f => f.IsVisible && f.Key != "Other").SelectMany(f => f.Keywords).ToList()
                 : null;
 
-            foreach (var ip in IpItems)
+            foreach (var ip in allIpItems)
             {
                 // 如果命中已选中的已知地区关键词
                 ip.IsSelected = knownFilters.Any(f =>
@@ -398,7 +400,7 @@ public partial class SpeedTestViewModel : ViewModelBase
                 .SelectMany(f => f.Keywords)
                 .ToList();
 
-            foreach (var ip in IpItems)
+            foreach (var ip in allIpItems)
             {
                 var matchesKnown = knownKeywords.Any(kw => ip.Location.Contains(kw, StringComparison.OrdinalIgnoreCase));
                 if (!matchesKnown)
@@ -407,7 +409,7 @@ public partial class SpeedTestViewModel : ViewModelBase
         }
         else
         {
-            foreach (var ip in IpItems)
+            foreach (var ip in allIpItems)
             {
                 if (filter.Keywords.Any(kw => ip.Location.Contains(kw, StringComparison.OrdinalIgnoreCase)))
                 {
