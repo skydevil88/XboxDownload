@@ -262,7 +262,7 @@
     <x:String x:Key="SpeedTest.Other">其它</x:String>
     <x:String x:Key="SpeedTest.SelectAll">全选</x:String>
     <x:String x:Key="SpeedTest.SelectNone">取消</x:String>
-    <x:String x:Key="SpeedTest.SearchLocationHint">搜索位置</x:String>
+    <x:String x:Key="SpeedTest.SearchLocationHint">广东 电信</x:String>
     <x:String x:Key="SpeedTest.Search">搜索</x:String>
     <x:String x:Key="SpeedTest.IpVersion.DualStack">双栈</x:String>
 
