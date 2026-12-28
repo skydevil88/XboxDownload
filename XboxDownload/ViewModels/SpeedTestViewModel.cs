@@ -165,7 +165,7 @@ public partial class SpeedTestViewModel : ViewModelBase
     public partial bool IsAkamaiVisible { get; set; }
 
     [ObservableProperty]
-    public partial bool LockChinaCdnVisible { get; set; }
+    public partial bool IsLockChinaCdnVisible { get; set; }
 
     private string _selectedImportKey = string.Empty;
     [RelayCommand]
@@ -208,35 +208,7 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         IpSource.AddRange(items);
 
-        foreach (var option in LocationFilters)
-        {
-            option.IsVisible = isAkamai
-                ? option.Key is not ("ChinaTelecom" or "ChinaUnicom" or "ChinaMobile")
-                : option.Key is "ChinaTelecom" or "ChinaUnicom" or "ChinaMobile";
-        }
-
-        IsXboxCn1Visible = IsXboxCn2Visible = IsXboxAppVisible = IsXboxSeparatorVisible = IsPsVisible = IsPsSeparatorVisible = IsAkamaiVisible = LockChinaCdnVisible = UploadAkamaiIpsVisible = false;
-        switch (SelectedImportOption.Key)
-        {
-            case "XboxCn1":
-                IsXboxCn1Visible = IsXboxSeparatorVisible = true;
-                if (App.IsSimplifiedChinese && OperatingSystem.IsWindows()) LockChinaCdnVisible = true;
-                break;
-            case "XboxCn2":
-                IsXboxCn2Visible = IsXboxSeparatorVisible = true;
-                break;
-            case "XboxApp":
-                IsXboxAppVisible = IsXboxSeparatorVisible = true;
-                break;
-            case "Ps":
-                IsPsVisible = IsPsSeparatorVisible = true;
-                break;
-            case "Akamai":
-            case "AkamaiV2":
-                IsAkamaiVisible = IsXboxAppVisible = IsXboxSeparatorVisible = IsPsVisible = IsPsSeparatorVisible = true;
-                if (App.IsSimplifiedChinese) UploadAkamaiIpsVisible = true;
-                break;
-        }
+        ConfigureImportContext(SelectedImportOption.Key, isAkamai);
 
         ApplyLocationFilter();
         DownloadFileFilter(SelectedImportOption.Target);
@@ -254,6 +226,72 @@ public partial class SpeedTestViewModel : ViewModelBase
     {
         var selectedIpVersion = SelectedIpVersionOption?.Value ?? 0;
         _ipVersionFilter.OnNext(item => IPAddress.TryParse(item.Ip, out var ip) && IsSelectedIpVersion(ip, selectedIpVersion));
+    }
+
+    public int ImportManualIpContent(string content)
+    {
+        var lines = content.Split(["\r\n", "\n", "\r"], StringSplitOptions.None);
+        var importKey = lines.FirstOrDefault()?.Trim();
+        if (string.IsNullOrEmpty(importKey)) return 0;
+
+        var existingIps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var items = MatchIp().Matches(content)
+            .Where(match => match.Success && IPAddress.TryParse(match.Groups["IP"].Value, out _))
+            .Select(match => new
+            {
+                Ip = match.Groups["IP"].Value,
+                Location = match.Groups["Location"].Value
+            })
+            .Where(item => existingIps.Add(item.Ip))
+            .Select(item => new IpItem { Ip = item.Ip, Location = item.Location })
+            .ToList();
+
+        if (items.Count == 0) return 0;
+
+        _selectedImportKey = importKey;
+        ConfigureImportContext(importKey, importKey.StartsWith("Akamai"));
+        DownloadFileFilter(importKey);
+        IpSource.Clear();
+        SelectedItem = null;
+        SelectedImportOption = ImportOptions.FirstOrDefault();
+        HeaderText = SelectedImportOption?.Display ?? string.Empty;
+        WatermarkText = SelectedImportOption?.Hint ?? string.Empty;
+        IpSource.AddRange(items);
+        ApplyLocationFilter();
+        return items.Count;
+    }
+
+    private void ConfigureImportContext(string importKey, bool isAkamai)
+    {
+        foreach (var option in LocationFilters)
+        {
+            option.IsVisible = isAkamai
+                ? option.Key is not ("ChinaTelecom" or "ChinaUnicom" or "ChinaMobile")
+                : option.Key is "ChinaTelecom" or "ChinaUnicom" or "ChinaMobile";
+        }
+
+        IsXboxCn1Visible = IsXboxCn2Visible = IsXboxAppVisible = IsXboxSeparatorVisible = IsPsVisible = IsPsSeparatorVisible = IsAkamaiVisible = IsLockChinaCdnVisible = IsUploadAkamaiIpsVisible = false;
+        switch (importKey)
+        {
+            case "XboxCn1":
+                IsXboxCn1Visible = IsXboxSeparatorVisible = true;
+                IsLockChinaCdnVisible = App.IsSimplifiedChinese && OperatingSystem.IsWindows();
+                break;
+            case "XboxCn2":
+                IsXboxCn2Visible = IsXboxSeparatorVisible = true;
+                break;
+            case "XboxApp":
+                IsXboxAppVisible = IsXboxSeparatorVisible = true;
+                break;
+            case "Ps":
+                IsPsVisible = IsPsSeparatorVisible = true;
+                break;
+            case "Akamai":
+            case "AkamaiV2":
+                IsAkamaiVisible = IsXboxAppVisible = IsXboxSeparatorVisible = IsPsVisible = IsPsSeparatorVisible = true;
+                IsUploadAkamaiIpsVisible = App.IsSimplifiedChinese;
+                break;
+        }
     }
 
     public async Task TranslationLocation(List<IpItem> items)
@@ -302,14 +340,14 @@ public partial class SpeedTestViewModel : ViewModelBase
     public partial IpItem? SelectedItem { get; set; }
 
     [ObservableProperty]
-    public partial bool UploadAkamaiIpsVisible { get; set; }
+    public partial bool IsUploadAkamaiIpsVisible { get; set; }
 
     [ObservableProperty]
-    private partial bool UploadAkamaiIpsEnabled { get; set; } = App.Settings.UploadAkamaiIpsEnabled;
+    private partial bool IsUploadAkamaiIpsEnabled { get; set; } = App.Settings.IsUploadAkamaiIpsEnabled;
 
-    partial void OnUploadAkamaiIpsEnabledChanged(bool value)
+    partial void OnIsUploadAkamaiIpsEnabledChanged(bool value)
     {
-        App.Settings.UploadAkamaiIpsEnabled = value;
+        App.Settings.IsUploadAkamaiIpsEnabled = value;
         SettingsManager.Save(App.Settings);
     }
 
@@ -1002,7 +1040,7 @@ public partial class SpeedTestViewModel : ViewModelBase
     private async Task UploadPreferredAkamaiIpsIfInChinaAsync()
     {
         // 若上传选项未显示、未启用上传功能，或当前语言非简体中文，则跳过上传逻辑
-        if (!(UploadAkamaiIpsVisible && UploadAkamaiIpsEnabled && App.IsSimplifiedChinese))
+        if (!(IsUploadAkamaiIpsVisible && IsUploadAkamaiIpsEnabled && App.IsSimplifiedChinese))
             return;
 
         // 优选区域：仅包含指定亚洲地区节点

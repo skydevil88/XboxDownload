@@ -144,4 +144,18 @@ public partial class SpeedTestView : UserControl
             Console.WriteLine($"Error in show dialog: {ex}");
         }
     }
+
+    private async void ShowManualImportIpDialogAsync(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (DataContext is not SpeedTestViewModel vm || TopLevel.GetTopLevel(this) is not Window window) return;
+            var dialog = new Dialog.ManualImportIpDialog(vm);
+            await dialog.ShowDialog(window);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in show dialog: {ex}");
+        }
+    }
 }

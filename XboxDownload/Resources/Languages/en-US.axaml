@@ -202,7 +202,6 @@
     <x:String x:Key="Service.LocalProxy.BuiltinValidationPolicy">Built-in validation policy</x:String>
     <x:String x:Key="Service.LocalProxy.CustomValidationPolicy">Custom validation policy</x:String>
     <x:String x:Key="Service.LocalProxy.CustomValidationPolicyWatermark"># Set a certificate validation policy for each domain&#x0a;# The value can be a list of expected domain names&#x0a;"example.com" = ["a.example.com", "b.example.com"]&#x0a;&#x0a;# An empty array means no validation will be performed for this domain&#x0a;"example.com" = []</x:String>
-    
     <x:String x:Key="Service.SecureDns.Delete">Delete</x:String>
     <x:String x:Key="Service.SecureDns.Enable">Enable</x:String>
     <x:String x:Key="Service.SecureDns.Domain">Domain (Right-click to delete)</x:String>
@@ -305,6 +304,7 @@
     <x:String x:Key="SpeedTest.GettingDownloadLink">Getting download link, please wait...</x:String>
     <x:String x:Key="SpeedTest.ClearHosts">Clear Hosts</x:String>
     <x:String x:Key="SpeedTest.EditHosts">Edit Hosts</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp">Import IPs</x:String>
     <x:String x:Key="SpeedTest.Dialog.ConfirmCleanupHostsTitle">Confirm Cleanup</x:String>
     <x:String x:Key="SpeedTest.Dialog.NothingToCleanHosts">Nothing to clean. No entries with # {0} found.</x:String>
     <x:String x:Key="SpeedTest.Dialog.ConfirmDeletionHosts">Delete {0} # {1} entries?</x:String>
@@ -314,9 +314,14 @@
     <x:String x:Key="SpeedTest.StartTest">Start Test</x:String>
     <x:String x:Key="SpeedTest.StopTest">Stop Test</x:String>
 
-    <x:String x:Key="EditHosts.SpeedTest.Title">Edit Hosts</x:String>
-    <x:String x:Key="EditHosts.SpeedTest.Save">Save</x:String>
-    <x:String x:Key="EditHosts.SpeedTest.Reset">Reset</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Title">Edit Hosts</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Save">Save</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Reset">Reset</x:String>
+
+    <x:String x:Key="SpeedTest.ManualImportIp.Title">Import IPs</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Category">Category</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Hint">Enter one IPv4 or IPv6 address per line; location is optional.&#x0a;192.168.1.1&#x0a;192.168.1.2 (Location)</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Confirm">Import</x:String>
 
     <x:String x:Key="Host.CustomHostRules">Custom Host Rules (right-click to delete an entry)</x:String>
     <x:String x:Key="Host.Enable">Enable</x:String>

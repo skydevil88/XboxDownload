@@ -202,7 +202,6 @@
     <x:String x:Key="Service.LocalProxy.BuiltinValidationPolicy">內建校驗策略</x:String>
     <x:String x:Key="Service.LocalProxy.CustomValidationPolicy">自訂校驗策略</x:String>
     <x:String x:Key="Service.LocalProxy.CustomValidationPolicyWatermark"># 為每個網域單獨設定憑證校驗策略&#x0a;# 其值可以是一個包含多個預期網域的清單&#x0a;"example.com" = ["a.example.com", "b.ex;為空數組表示不對該網域進行校驗&#x0a;"example.com" = []</x:String>
-    
     <x:String x:Key="Service.SecureDns.Delete">刪除</x:String>
     <x:String x:Key="Service.SecureDns.Enable">啟用</x:String>
     <x:String x:Key="Service.SecureDns.Domain">域名 (右鍵刪除)</x:String>
@@ -305,6 +304,7 @@
     <x:String x:Key="SpeedTest.GettingDownloadLink">正在獲取下載連結，請稍候...</x:String>
     <x:String x:Key="SpeedTest.ClearHosts">清除系統 hosts 檔</x:String>
     <x:String x:Key="SpeedTest.EditHosts">編輯系統 hosts 檔</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp">手動導入 IP</x:String>
     <x:String x:Key="SpeedTest.Dialog.ConfirmCleanupHostsTitle">確認清理</x:String>
     <x:String x:Key="SpeedTest.Dialog.NothingToCleanHosts">未檢測到包含 # {0} 的條目，無需清理。</x:String>
     <x:String x:Key="SpeedTest.Dialog.ConfirmDeletionHosts">請確認是否清除以下 {0} 條包含 # {1} 的記錄？</x:String>
@@ -314,9 +314,14 @@
     <x:String x:Key="SpeedTest.StartTest">開始測速</x:String>
     <x:String x:Key="SpeedTest.StopTest">停止測速</x:String>
 
-    <x:String x:Key="EditHosts.SpeedTest.Title">編輯系統 hosts 檔</x:String>
-    <x:String x:Key="EditHosts.SpeedTest.Save">保存</x:String>
-    <x:String x:Key="EditHosts.SpeedTest.Reset">重置</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Title">編輯系統 hosts 檔</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Save">保存</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Reset">重置</x:String>
+
+    <x:String x:Key="SpeedTest.ManualImportIp.Title">手動導入 IP</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Category">類別</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Hint">每行輸入一個 IPv4 或 IPv6 位址，可選填寫位置。&#x0a;192.168.1.1&#x0a;192.168.1.2 (位置)</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Confirm">導入</x:String>
 
     <x:String x:Key="Host.CustomHostRules">自訂域名規則 (右鍵可刪除單條記錄)</x:String>
     <x:String x:Key="Host.Enable">啟用</x:String>

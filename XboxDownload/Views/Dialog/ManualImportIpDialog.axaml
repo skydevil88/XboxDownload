@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="XboxDownload.Views.Dialog.ManualImportIpDialog"
+        x:CompileBindings="False"
+        WindowStartupLocation="CenterOwner"
+        Width="600" Height="400"
+        Title="{DynamicResource SpeedTest.ManualImportIp.Title}">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Margin="10,10,10,0" Orientation="Horizontal" Spacing="8">
+            <TextBlock VerticalAlignment="Center" Text="{DynamicResource SpeedTest.ManualImportIp.Category}"/>
+            <ComboBox MinWidth="180"
+                  ItemsSource="{Binding ImportOptions}" SelectedItem="{Binding SelectedImportOption}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Display}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+        <TextBox Grid.Row="1" Margin="10,10,10,0"
+                 AcceptsReturn="True" TextWrapping="Wrap"
+                 Text="{Binding Content}"
+                 PlaceholderText="{DynamicResource SpeedTest.ManualImportIp.Hint}"/>
+        <Button Grid.Row="2" MinWidth="100" Margin="10"
+                HorizontalAlignment="Center" HorizontalContentAlignment="Center"
+                Content="{DynamicResource SpeedTest.ManualImportIp.Confirm}"
+                Command="{Binding ConfirmCommand}"/>
+    </Grid>
+</Window>

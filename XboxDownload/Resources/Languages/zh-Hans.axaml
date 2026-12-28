@@ -202,7 +202,6 @@
     <x:String x:Key="Service.LocalProxy.BuiltinValidationPolicy">内置校验策略</x:String>
     <x:String x:Key="Service.LocalProxy.CustomValidationPolicy">自定义校验策略</x:String>
     <x:String x:Key="Service.LocalProxy.CustomValidationPolicyWatermark"># 为每个域名单独设置证书校验策略&#x0a;# 其值可以是一个包含多个预期域名的列表&#x0a;"example.com" = ["a.example.com", "b.example.com"]&#x0a;&#x0a;# 为空数组表示不对该域名进行校验&#x0a;"example.com" = []</x:String>
-    
     <x:String x:Key="Service.SecureDns.Delete">删除</x:String>
     <x:String x:Key="Service.SecureDns.Enable">启用</x:String>
     <x:String x:Key="Service.SecureDns.Domain">域名 (右键删除)</x:String>
@@ -305,6 +304,7 @@
     <x:String x:Key="SpeedTest.GettingDownloadLink">正在获取下载链接，请稍候...</x:String>
     <x:String x:Key="SpeedTest.ClearHosts">清除系统 hosts 文件</x:String>
     <x:String x:Key="SpeedTest.EditHosts">编辑系统 hosts 文件</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp">手动导入 IP</x:String>
     <x:String x:Key="SpeedTest.Dialog.ConfirmCleanupHostsTitle">确认清理</x:String>
     <x:String x:Key="SpeedTest.Dialog.NothingToCleanHosts">未检测到包含 # {0} 的条目，无需清理。</x:String>
     <x:String x:Key="SpeedTest.Dialog.ConfirmDeletionHosts">请确认是否清除以下 {0} 条包含 # {1} 的记录？</x:String>
@@ -314,9 +314,14 @@
     <x:String x:Key="SpeedTest.StartTest">开始测速</x:String>
     <x:String x:Key="SpeedTest.StopTest">停止测速</x:String>
 
-    <x:String x:Key="EditHosts.SpeedTest.Title">编辑系统 hosts 文件</x:String>
-    <x:String x:Key="EditHosts.SpeedTest.Save">保存</x:String>
-    <x:String x:Key="EditHosts.SpeedTest.Reset">重置</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Title">编辑系统 hosts 文件</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Save">保存</x:String>
+    <x:String x:Key="SpeedTest.EditHosts.Reset">重置</x:String>
+
+    <x:String x:Key="SpeedTest.ManualImportIp.Title">手动导入 IP</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Category">类别</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Hint">每行输入一个 IPv4 或 IPv6 地址，可选填写位置。&#x0a;192.168.1.1&#x0a;192.168.1.2 (位置)</x:String>
+    <x:String x:Key="SpeedTest.ManualImportIp.Confirm">导入</x:String>
 
     <x:String x:Key="Host.CustomHostRules">自定义域名规则 (右键可删除单条记录)</x:String>
     <x:String x:Key="Host.Enable">启用</x:String>

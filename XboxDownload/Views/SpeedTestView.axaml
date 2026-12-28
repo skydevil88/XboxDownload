@@ -115,7 +115,7 @@
                                                 </MenuItem.Icon>
                                             </MenuItem>
                                             <MenuItem Header="锁定/取消 国内 CDN 下载服务器（PC）"
-                                                      IsVisible="{Binding $parent[DataGrid].((vm:SpeedTestViewModel)DataContext).LockChinaCdnVisible, FallbackValue=False, TargetNullValue=False}"
+                                                      IsVisible="{Binding $parent[DataGrid].((vm:SpeedTestViewModel)DataContext).IsLockChinaCdnVisible, FallbackValue=False, TargetNullValue=False}"
                                                       Command="{Binding $parent[DataGrid].((vm:SpeedTestViewModel)DataContext).LockChinaCdnCommand, FallbackValue={x:Null}, TargetNullValue={x:Null}}">
                                                 <MenuItem.Icon>
                                                     <Image Source="/Assets/Speedtest/china.ico" Width="16" Height="16"/>
@@ -305,13 +305,16 @@
 
                     <StackPanel Orientation="Horizontal" Grid.Column="1" Margin="0 1" Spacing="5">
                         <CheckBox Content="上传" ToolTip.Tip="当某 Akamai IP 节点对中国大陆的测试下载速度超过 20MiB/s 时，系统将自动收录该 IP 至优选列表。（仅收录香港、台湾、日本、韩国、新加坡地区的 IP，非中国大陆用户请勿启用此功能））"
-                                  IsVisible="{Binding UploadAkamaiIpsVisible}"
-                                  IsChecked="{Binding UploadAkamaiIpsEnabled}"/>
+                                  IsVisible="{Binding IsUploadAkamaiIpsVisible}"
+                                  IsChecked="{Binding IsUploadAkamaiIpsEnabled}"/>
                         <Button Classes="LinkLabel" Command="{Binding ClearHostsCommand}">
                             <TextBlock Text="{DynamicResource SpeedTest.ClearHosts}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                         </Button>
                         <Button Classes="LinkLabel" Click="ShowEditHostsDialogAsync">
                             <TextBlock Text="{DynamicResource SpeedTest.EditHosts}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </Button>
+                        <Button Classes="LinkLabel" Click="ShowManualImportIpDialogAsync">
+                            <TextBlock Text="{DynamicResource SpeedTest.ManualImportIp}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                         </Button>
                         <TextBlock VerticalAlignment="Center" Text="{DynamicResource SpeedTest.Timeout}"/>
                         <ComboBox ItemsSource="{Binding TimeoutOptions}" SelectedItem="{Binding SelectedTimeout}" IsEnabled="{Binding !IsSpeedTest}"/>

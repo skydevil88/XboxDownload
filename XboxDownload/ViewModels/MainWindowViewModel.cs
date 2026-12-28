@@ -118,8 +118,8 @@ public partial class MainWindowViewModel(
         }
 
         ServiceViewModel.LanguageChanged();
-        SpeedTestViewModel.UploadAkamaiIpsVisible = SpeedTestViewModel.SelectedImportOption!.Key.StartsWith("Akamai") && App.IsSimplifiedChinese;
-        SpeedTestViewModel.LockChinaCdnVisible = SpeedTestViewModel.SelectedImportOption!.Key == "XboxCn1" && App.IsSimplifiedChinese && OperatingSystem.IsWindows();
+        SpeedTestViewModel.IsUploadAkamaiIpsVisible = SpeedTestViewModel.SelectedImportOption!.Key.StartsWith("Akamai") && App.IsSimplifiedChinese;
+        SpeedTestViewModel.IsLockChinaCdnVisible = SpeedTestViewModel.SelectedImportOption!.Key == "XboxCn1" && App.IsSimplifiedChinese && OperatingSystem.IsWindows();
         StoreViewModel.LanguageChanged();
         ToolsViewModel.LanguageChanged();
 

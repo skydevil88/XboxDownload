@@ -36,7 +36,7 @@ public class AppSettings
     public List<string> SniProxyId { get; set; } = ["Google", "Cloudflare", "DNS.SB", "DNS.SB HongKong", "DNS.SB Osaka", "DNS.SB Tokyo", "DNS.SB Seoul", "DNS.SB Singapore"];
     public string SearchLocation { get; set; } = string.Empty;
     public int SpeedTestIpVersion { get; set; }
-    public bool UploadAkamaiIpsEnabled { get; set; } = true;
+    public bool IsUploadAkamaiIpsEnabled { get; set; } = true;
     public string AkamaiCdnIp { get; set; } = string.Empty;
     public string StoreRegion { get; set; } = string.Empty;
     public string CurrencyCode { get; set; } = string.Empty;

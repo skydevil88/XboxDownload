@@ -2,6 +2,12 @@
 
 namespace XboxDownload.Models.SpeedTest;
 
+public class ManualImportOption(string key, string display)
+{
+    public string Key { get; } = key;
+    public string Display { get; } = display;
+}
+
 public partial class IpVersionOption(int value, string display) : ObservableObject
 {
     public int Value { get; } = value;

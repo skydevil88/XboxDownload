@@ -4,7 +4,7 @@
         x:CompileBindings="False"
         WindowStartupLocation="CenterOwner"
         Width="980" Height="600"
-        Title="{DynamicResource EditHosts.SpeedTest.Title}">
+        Title="{DynamicResource SpeedTest.EditHosts.Title}">
 
     <Grid RowDefinitions="*,Auto">
 
@@ -15,10 +15,10 @@
         <Border Grid.Row="1">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10" Spacing="10">
                 <Button MinWidth="80" HorizontalContentAlignment="Center"
-                        Content="{DynamicResource EditHosts.SpeedTest.Save}"
+                        Content="{DynamicResource SpeedTest.EditHosts.Save}"
                         Command="{Binding SaveHostsCommand}"/>
                 <Button MinWidth="80" HorizontalContentAlignment="Center"
-                        Content="{DynamicResource EditHosts.SpeedTest.Reset}"
+                        Content="{DynamicResource SpeedTest.EditHosts.Reset}"
                         Command="{Binding ReadHostsCommand}"/>
             </StackPanel>
         </Border>
