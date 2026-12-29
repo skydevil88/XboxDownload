@@ -916,61 +916,83 @@ public partial class StoreViewModel : ObservableObject
 
     private async Task GetAppPackageAsync(string wuCategoryId, List<PlatformDownloadItem> platformDownloadList, CancellationToken token)
     {
-        var responseString = await HttpClientHelper.GetStringContentAsync(
-            $"Game/GetAppPackage?WuCategoryId={wuCategoryId}",
-            name: HttpClientNames.XboxDownload,
-            token: token
-        );
-
-        XboxPackage.App? app = null;
-        if (!string.IsNullOrWhiteSpace(responseString))
+        try
         {
-            try
-            {
-                app = JsonSerializer.Deserialize<XboxPackage.App>(responseString,
-                    JsonHelper.PropertyNameInsensitive);
-            }
-            catch
-            {
-                // ignored
-            }
-        }
+            var responseString = await HttpClientHelper.GetStringContentAsync(
+                $"Game/GetAppPackage?WuCategoryId={Uri.EscapeDataString(wuCategoryId)}",
+                name: HttpClientNames.XboxDownload,
+                token: token
+            );
 
-        if (app is { Code: "200" })
-        {
-            foreach (var item in app.Data)
+            XboxPackage.App? app = null;
+            if (!string.IsNullOrWhiteSpace(responseString))
             {
-                if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Url)) continue;
-                XboxPackage.AppData appData = new()
+                try
                 {
-                    Name = item.Name,
-                    Size = item.Size,
-                    Url = item.Url,
-                    Date = DateTime.Now
-                };
-                _xboxAppPackage[item.Name.ToLowerInvariant()] = appData;
+                    app = JsonSerializer.Deserialize<XboxPackage.App>(responseString,
+                        JsonHelper.PropertyNameInsensitive);
+                }
+                catch (JsonException)
+                {
+                    // 服务端返回非 JSON 内容时按无结果处理。
+                }
+            }
+
+            if (app is { Code: "200", Data: not null })
+            {
+                foreach (var item in app.Data)
+                {
+                    if (string.IsNullOrWhiteSpace(item?.Name) || string.IsNullOrWhiteSpace(item.Url)) continue;
+                    XboxPackage.AppData appData = new()
+                    {
+                        Name = item.Name,
+                        Size = item.Size,
+                        Url = item.Url,
+                        Date = DateTime.Now
+                    };
+                    _xboxAppPackage[item.Name.ToLowerInvariant()] = appData;
+                }
+            }
+
+            foreach (var platformDownload in platformDownloadList)
+            {
+                var data = app?.Data?.FirstOrDefault(x =>
+                    x != null && !string.IsNullOrWhiteSpace(x.Name)
+                    && !string.IsNullOrWhiteSpace(x.Url)
+                    && RegexHelper.GetVersion().Replace(x.Name, "").Equals(platformDownload.Key, StringComparison.CurrentCultureIgnoreCase));
+                if (data != null)
+                {
+                    var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
+                    var result = ExpireLinkRegex().Match(data.Url);
+                    var display = filename;
+                    if (result.Success && long.TryParse(result.Groups[1].Value, out var expireSeconds))
+                    {
+                        try
+                        {
+                            display = $"{filename} ({string.Format(CultureInfo.CurrentCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeSeconds(expireSeconds).LocalDateTime)})";
+                        }
+                        catch (ArgumentOutOfRangeException)
+                        {
+                            // 过期参数异常时仍显示文件名和链接。
+                        }
+                    }
+
+                    platformDownload.Url = data.Url;
+                    platformDownload.Display = display;
+                    platformDownload.FileSize = data.Size;
+                }
+                else platformDownload.Display = string.Empty;
             }
         }
-
-        foreach (var platformDownload in platformDownloadList)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
-            var data = app?.Data.FirstOrDefault(x =>
-                !string.IsNullOrWhiteSpace(x.Name)
-                && !string.IsNullOrWhiteSpace(x.Url)
-                && RegexHelper.GetVersion().Replace(x.Name, "").Equals(platformDownload.Key, StringComparison.CurrentCultureIgnoreCase));
-            if (data != null)
-            {
-                var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
-                var result = ExpireLinkRegex().Match(data.Url);
-                var display = result.Success
-                    ? $"{filename} ({string.Format(CultureInfo.CurrentCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
-                    : filename;
-
-                platformDownload.Url = data.Url;
-                platformDownload.Display = display;
-                platformDownload.FileSize = data.Size;
-            }
-            else platformDownload.Display = string.Empty;
+            // 查询被新请求取消时是正常流程。
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetAppPackageAsync failed: {ex}");
+            foreach (var platformDownload in platformDownloadList)
+                platformDownload.Display = string.Empty;
         }
     }
 
