@@ -706,10 +706,7 @@ public partial class StoreViewModel : ObservableObject
                         List<PlatformDownloadItem> app = [];
                         foreach (var platformDownload in platformDownloadList.Where(x => x.Category == "App"))
                         {
-                            if (!string.IsNullOrWhiteSpace(platformDownload.FileName)
-                                && _xboxAppPackage.TryGetValue(platformDownload.FileName.ToLowerInvariant(), out var appData)
-                                && !string.IsNullOrWhiteSpace(appData.Url)
-                                && (DateTime.Now - appData.Date).TotalSeconds <= 300)
+                            if (_xboxAppPackage.TryGetValue(platformDownload.FileName.ToLowerInvariant(), out var appData) && (DateTime.Now - appData.Date).TotalSeconds <= 300)
                             {
                                 var result = ExpireLinkRegex().Match(appData.Url);
                                 var display = result.Success
@@ -871,7 +868,7 @@ public partial class StoreViewModel : ObservableObject
                 }
             }
 
-            if (game is { Code: "200", Data: not null } && !string.IsNullOrWhiteSpace(game.Data.Url))
+            if (game is { Code: "200", Data: not null })
             {
                 var version = new Version(RegexHelper.GetVersion().Match(game.Data.Url).Value);
                 if (XboxGameManager.Dictionary.TryGetValue(platformDownload.Key, out var xboxGame))
@@ -940,7 +937,7 @@ public partial class StoreViewModel : ObservableObject
         {
             foreach (var item in app.Data)
             {
-                if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Url)) continue;
+                if (string.IsNullOrEmpty(item.Url)) continue;
                 XboxPackage.AppData appData = new()
                 {
                     Name = item.Name,
@@ -954,10 +951,7 @@ public partial class StoreViewModel : ObservableObject
 
         foreach (var platformDownload in platformDownloadList)
         {
-            var data = app?.Data.FirstOrDefault(x =>
-                !string.IsNullOrWhiteSpace(x.Name)
-                && !string.IsNullOrWhiteSpace(x.Url)
-                && RegexHelper.GetVersion().Replace(x.Name, "").Equals(platformDownload.Key, StringComparison.CurrentCultureIgnoreCase));
+            var data = app?.Data.FirstOrDefault(x => RegexHelper.GetVersion().Replace(x.Name, "").Equals(platformDownload.Key, StringComparison.CurrentCultureIgnoreCase));
             if (data != null)
             {
                 var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
