@@ -306,7 +306,7 @@ public partial class StoreViewModel : ObservableObject
             // ignored
         }
 
-        IsSuggestsOpen = SearchResults.Any();
+        IsSuggestsOpen = SearchResults.Count != 0;
     }
 
     public event Action? RequestFocus;
@@ -831,7 +831,7 @@ public partial class StoreViewModel : ObservableObject
 
                 }, token));
             }
-            
+
             try
             {
                 await Task.WhenAll(tasks);
@@ -916,83 +916,61 @@ public partial class StoreViewModel : ObservableObject
 
     private async Task GetAppPackageAsync(string wuCategoryId, List<PlatformDownloadItem> platformDownloadList, CancellationToken token)
     {
-        try
+        var responseString = await HttpClientHelper.GetStringContentAsync(
+            $"Game/GetAppPackage?WuCategoryId={wuCategoryId}",
+            name: HttpClientNames.XboxDownload,
+            token: token
+        );
+
+        XboxPackage.App? app = null;
+        if (!string.IsNullOrWhiteSpace(responseString))
         {
-            var responseString = await HttpClientHelper.GetStringContentAsync(
-                $"Game/GetAppPackage?WuCategoryId={Uri.EscapeDataString(wuCategoryId)}",
-                name: HttpClientNames.XboxDownload,
-                token: token
-            );
-
-            XboxPackage.App? app = null;
-            if (!string.IsNullOrWhiteSpace(responseString))
+            try
             {
-                try
-                {
-                    app = JsonSerializer.Deserialize<XboxPackage.App>(responseString,
-                        JsonHelper.PropertyNameInsensitive);
-                }
-                catch (JsonException)
-                {
-                    // 服务端返回非 JSON 内容时按无结果处理。
-                }
+                app = JsonSerializer.Deserialize<XboxPackage.App>(responseString,
+                    JsonHelper.PropertyNameInsensitive);
             }
-
-            if (app is { Code: "200", Data: not null })
+            catch (JsonException)
             {
-                foreach (var item in app.Data)
-                {
-                    if (string.IsNullOrWhiteSpace(item?.Name) || string.IsNullOrWhiteSpace(item.Url)) continue;
-                    XboxPackage.AppData appData = new()
-                    {
-                        Name = item.Name,
-                        Size = item.Size,
-                        Url = item.Url,
-                        Date = DateTime.Now
-                    };
-                    _xboxAppPackage[item.Name.ToLowerInvariant()] = appData;
-                }
-            }
-
-            foreach (var platformDownload in platformDownloadList)
-            {
-                var data = app?.Data?.FirstOrDefault(x =>
-                    x != null && !string.IsNullOrWhiteSpace(x.Name)
-                    && !string.IsNullOrWhiteSpace(x.Url)
-                    && RegexHelper.GetVersion().Replace(x.Name, "").Equals(platformDownload.Key, StringComparison.CurrentCultureIgnoreCase));
-                if (data != null)
-                {
-                    var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
-                    var result = ExpireLinkRegex().Match(data.Url);
-                    var display = filename;
-                    if (result.Success && long.TryParse(result.Groups[1].Value, out var expireSeconds))
-                    {
-                        try
-                        {
-                            display = $"{filename} ({string.Format(CultureInfo.CurrentCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeSeconds(expireSeconds).LocalDateTime)})";
-                        }
-                        catch (ArgumentOutOfRangeException)
-                        {
-                            // 过期参数异常时仍显示文件名和链接。
-                        }
-                    }
-
-                    platformDownload.Url = data.Url;
-                    platformDownload.Display = display;
-                    platformDownload.FileSize = data.Size;
-                }
-                else platformDownload.Display = string.Empty;
+                // ignored
             }
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
+
+        if (app is { Code: "200" })
         {
-            // 查询被新请求取消时是正常流程。
+            foreach (var item in app.Data)
+            {
+                if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.Url)) continue;
+                XboxPackage.AppData appData = new()
+                {
+                    Name = item.Name,
+                    Size = item.Size,
+                    Url = item.Url,
+                    Date = DateTime.Now
+                };
+                _xboxAppPackage[item.Name.ToLowerInvariant()] = appData;
+            }
         }
-        catch (Exception ex)
+
+        foreach (var platformDownload in platformDownloadList)
         {
-            System.Diagnostics.Debug.WriteLine($"GetAppPackageAsync failed: {ex}");
-            foreach (var platformDownload in platformDownloadList)
-                platformDownload.Display = string.Empty;
+            var data = app?.Data.FirstOrDefault(x =>
+                !string.IsNullOrWhiteSpace(x.Name)
+                && !string.IsNullOrWhiteSpace(x.Url)
+                && RegexHelper.GetVersion().Replace(x.Name, "").Equals(platformDownload.Key, StringComparison.CurrentCultureIgnoreCase));
+            if (data != null)
+            {
+                var filename = Path.ChangeExtension(data.Name, Path.GetExtension(platformDownload.FileName));
+                var result = ExpireLinkRegex().Match(data.Url);
+                var display = result.Success
+                    ? $"{filename} ({string.Format(CultureInfo.CurrentCulture, ResourceHelper.GetString("Store.Expires"), DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(result.Groups[1].Value) * 1000).DateTime.ToLocalTime())})"
+                    : filename;
+
+                platformDownload.Url = data.Url;
+                platformDownload.Display = display;
+                platformDownload.FileSize = data.Size;
+            }
+            else platformDownload.Display = string.Empty;
         }
     }
 
@@ -1111,10 +1089,10 @@ public partial class StoreViewModel : ObservableObject
         switch (parameter)
         {
             case "Cn":
-            {
-                url = url.Contains("assets1.xboxlive.com") ? url.Replace("assets1.xboxlive.com", "assets2.xboxlive.cn") : url.Replace(".xboxlive.com", ".xboxlive.cn");
-                break;
-            }
+                {
+                    url = url.Contains("assets1.xboxlive.com") ? url.Replace("assets1.xboxlive.com", "assets2.xboxlive.cn") : url.Replace(".xboxlive.com", ".xboxlive.cn");
+                    break;
+                }
             case "Azure":
                 {
                     var result = UrlPatternRegex().Match(url);
