@@ -32,7 +32,7 @@ public static partial class UpdateService
     public const string Website = "https://xbox.skydevil.xyz";
     public const string Project = "https://github.com/skydevil88/XboxDownload";
     public static readonly string[] Proxies1 = ["https://gh-proxy.com/", "https://ghproxy.net/"];
-    private static readonly string[] Proxies2 = ["https://pxy1.skydevil.xyz/", "https://pxy2.skydevil.xyz/", ""];
+    private static readonly string[] Proxies2 = ["https://pxy1.skydevil.xyz/", ""];
     private const long MaxUpdatePackageBytes = 512L * 1024L * 1024L;
     private const long MultiThreadDownloadThresholdBytes = 32L * 1024L * 1024L;
     private const long MultiThreadDownloadPartBytes = 8L * 1024L * 1024L;

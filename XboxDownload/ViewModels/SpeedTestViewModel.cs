@@ -230,6 +230,8 @@ public partial class SpeedTestViewModel : ViewModelBase
 
     public int ImportManualIpContent(string content)
     {
+        if (!IsImportEnabled) return 0;
+
         var lines = content.Split(["\r\n", "\n", "\r"], StringSplitOptions.None);
         var importKey = lines.FirstOrDefault()?.Trim();
         if (string.IsNullOrEmpty(importKey)) return 0;
@@ -248,6 +250,7 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         if (items.Count == 0) return 0;
 
+        StopSpeedTest();
         _selectedImportKey = importKey;
         ConfigureImportContext(importKey, importKey.StartsWith("Akamai"));
         DownloadFileFilter(importKey);

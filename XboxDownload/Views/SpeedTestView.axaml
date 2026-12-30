@@ -259,7 +259,7 @@
                         <ComboBox VerticalContentAlignment="Center" Width="75"
                                   ItemsSource="{Binding IpVersionOptions}"
                                   SelectedItem="{Binding SelectedIpVersionOption}"
-                                  IsEnabled="{Binding IsImportEnabled}">
+                                  IsEnabled="{Binding !IsSpeedTest}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="speed:IpVersionOption">
                                     <TextBlock Text="{Binding Display}"/>
@@ -313,7 +313,7 @@
                         <Button Classes="LinkLabel" Click="ShowEditHostsDialogAsync">
                             <TextBlock Text="{DynamicResource SpeedTest.EditHosts}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                         </Button>
-                        <Button Classes="LinkLabel" Click="ShowManualImportIpDialogAsync">
+                        <Button Classes="LinkLabel" Click="ShowManualImportIpDialogAsync" IsEnabled="{Binding IsImportEnabled}">
                             <TextBlock Text="{DynamicResource SpeedTest.ManualImportIp}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                         </Button>
                         <TextBlock VerticalAlignment="Center" Text="{DynamicResource SpeedTest.Timeout}"/>
