@@ -139,7 +139,7 @@ public partial class SpeedTestViewModel : ViewModelBase
     }
 
     [GeneratedRegex(
-        @"(?<IP>\d{0,3}\.\d{0,3}\.\d{0,3}\.\d{0,3})\s*\((?<Location>[^\)]*)\)|^[^\d]+(?<IP>\d{0,3}\.\d{0,3}\.\d{0,3}\.\d{0,3})(?<Location>[\u4e00-\u9fa5]+).+ms\d+|\s*(?<IP>\d{0,3}\.\d{0,3}\.\d{0,3}\.\d{0,3})\s*$|(?<IP>\d{0,3}\.\d{0,3}\.\d{0,3}\.\d{0,3})\s+(?<Location>[^\s]+)\s+\<?\d+ms|(?<IP>([\da-fA-F]{1,4}:){3}([\da-fA-F]{0,4}:)+[\da-fA-F]{1,4})\s*\((?<Location>[^\)]*)\)",
+        @"(?<IP>(?:\d{1,3}\.){3}\d{1,3}|(?=[\da-fA-F:]*:)[\da-fA-F:]+)(?:[ \t]*\((?<Location>[^)\r\n]*)\))?",
         RegexOptions.Multiline | RegexOptions.Compiled)]
     private static partial Regex MatchIp();
 
@@ -194,8 +194,8 @@ public partial class SpeedTestViewModel : ViewModelBase
             .Where(m => IPAddress.TryParse(m.Groups["IP"].Value, out _))
             .Select(m => new IpItem
             {
-                Ip = m.Groups["IP"].Value,
-                Location = m.Groups["Location"].Value
+                Ip = m.Groups["IP"].Value.ToLowerInvariant(),
+                Location = m.Groups["Location"].Value.Trim()
             })
             .ToList();
 
@@ -241,8 +241,8 @@ public partial class SpeedTestViewModel : ViewModelBase
             .Where(match => match.Success && IPAddress.TryParse(match.Groups["IP"].Value, out _))
             .Select(match => new
             {
-                Ip = match.Groups["IP"].Value,
-                Location = match.Groups["Location"].Value
+                Ip = match.Groups["IP"].Value.ToLowerInvariant(),
+                Location = match.Groups["Location"].Value.Trim()
             })
             .Where(item => existingIps.Add(item.Ip))
             .Select(item => new IpItem { Ip = item.Ip, Location = item.Location })
