@@ -190,13 +190,16 @@ public partial class SpeedTestViewModel : ViewModelBase
         }
         var content = fi.Exists ? await File.ReadAllTextAsync(fi.FullName) : string.Empty;
         var items = MatchIp().Matches(content)
-            .Where(m => m.Success)
-            .Where(m => IPAddress.TryParse(m.Groups["IP"].Value, out _))
-            .Select(m => new IpItem
+            .Select(m =>
             {
-                Ip = m.Groups["IP"].Value.ToLowerInvariant(),
-                Location = m.Groups["Location"].Value.Trim()
+                if (!IPAddress.TryParse(m.Groups["IP"].Value, out var ipAddress)) return null;
+                return new IpItem
+                {
+                    Ip = ipAddress.ToString(),
+                    Location = m.Groups["Location"].Value.Trim()
+                };
             })
+            .OfType<IpItem>()
             .ToList();
 
         var isAkamai = SelectedImportOption.Key.StartsWith("Akamai");
@@ -238,14 +241,17 @@ public partial class SpeedTestViewModel : ViewModelBase
 
         var existingIps = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var items = MatchIp().Matches(content)
-            .Where(match => match.Success && IPAddress.TryParse(match.Groups["IP"].Value, out _))
-            .Select(match => new
+            .Select(match =>
             {
-                Ip = match.Groups["IP"].Value.ToLowerInvariant(),
-                Location = match.Groups["Location"].Value.Trim()
+                if (!IPAddress.TryParse(match.Groups["IP"].Value, out var ipAddress)) return null;
+                return new IpItem
+                {
+                    Ip = ipAddress.ToString(),
+                    Location = match.Groups["Location"].Value.Trim()
+                };
             })
+            .OfType<IpItem>()
             .Where(item => existingIps.Add(item.Ip))
-            .Select(item => new IpItem { Ip = item.Ip, Location = item.Location })
             .ToList();
 
         if (items.Count == 0) return 0;
@@ -257,8 +263,8 @@ public partial class SpeedTestViewModel : ViewModelBase
         IpSource.Clear();
         SelectedItem = null;
         SelectedImportOption = ImportOptions.FirstOrDefault();
-        HeaderText = SelectedImportOption?.Display ?? string.Empty;
-        WatermarkText = SelectedImportOption?.Hint ?? string.Empty;
+        HeaderText = SelectedImportOption!.Display;
+        WatermarkText = SelectedImportOption!.Hint;
         IpSource.AddRange(items);
         ApplyLocationFilter();
         return items.Count;
